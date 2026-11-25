@@ -4,6 +4,7 @@ import { moveCount, parseNiss, stateAlg } from "../core/niss.ts";
 import { CubeViewer } from "./CubeViewer.tsx";
 import { StatsPanel } from "./StatsPanel.tsx";
 import { CaseCard } from "./CaseCard.tsx";
+import { SolverPanel } from "./SolverPanel.tsx";
 import { hyperParityOf, type HyperParity } from "../core/hyperparity.ts";
 import type { AxisEOStats } from "../core/edges.ts";
 import type { DRAxis } from "../core/cube.ts";
@@ -71,7 +72,7 @@ export function Trainer() {
         <label htmlFor="solution" className="spaced">
           Solution so far <span className="muted">— NISS: moves in parentheses go on the inverse, e.g. <code>R U (F' D)</code></span>
         </label>
-        <textarea id="solution" value={solution} onChange={(e) => setSolution(e.target.value)} spellCheck={false} rows={2}
+        <textarea id="solution" value={solution} onChange={(e) => setSolution(e.target.value)} spellCheck={false} rows={4}
           placeholder="e.g. F R (D' R2)  // comments after // are ignored" />
         <div className="row">
           {result.ok && <span className="muted">{result.length} moves</span>}
@@ -79,6 +80,8 @@ export function Trainer() {
         </div>
         {!result.ok && <p className="error">{result.error}</p>}
       </section>
+
+      {result.ok && <SolverPanel scramble={parseNiss(scramble).normal} onLoad={(text) => setSolution(text)} />}
 
       {result.ok && (
         <>
