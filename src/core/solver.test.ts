@@ -1,0 +1,142 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cancel, formatMoves, fromMoves, invertMoves, isSolved, MOVE_CUBES, multiply, parseMoves, solvedCube } from "./cubie.ts";
+import { DEFAULT_OPTIONS, getTables, solve } from "./solver.ts";
+import { applyMoves, solved } from "./cube.ts";
+
+const SCRAMBLE = "R' U' F R2 B2 L2 B2 U R2 D2 U R2 D' B2 D' L' R B' R' F' R' B U B R' U' F";
+
+test("cubie moves: order 4, and scramble + inverse = solved", () => {
+  for (let f = 0; f < 6; f++) {
+    let c = solvedCube();
+    for (let i = 0; i < 4; i++) c = multiply(c, MOVE_CUBES[f * 3]);
+    assert.ok(isSolved(c));
+  }
+  const s = parseMoves(SCRAMBLE);
+  assert.ok(isSolved(fromMoves([...s, ...invertMoves(s)])));
+  // F/B edge orientation: 6 bad edges (1 + 3 + 2) for the reference scramble
+  assert.equal(fromMoves(s).eo.reduce((a, b) => a + b, 0), 6);
+});
+
+test("cancel merges moves", () => {
+  assert.equal(formatMoves(cancel(parseMoves("R U U' R'"))), "");
+  assert.equal(formatMoves(cancel(parseMoves("R L R"))), "R2 L");
+  assert.equal(formatMoves(cancel(parseMoves("F F2"))), "F'");
+});
+
+test("solver finds many valid solutions of 26 moves or fewer", () => {
+  let t = performance.now();
+  getTables();
+  console.log("tables:", Math.round(performance.now() - t), "ms");
+  t = performance.now();
+  const sols = [...solve(parseMoves(SCRAMBLE), DEFAULT_OPTIONS)];
+  console.log("search:", Math.round(performance.now() - t), "ms,", sols.length, "solutions");
+  assert.ok(sols.length > 5);
+  sols.sort((a, b) => a.moves.length - b.moves.length);
+  for (const s of sols) {
+    assert.ok(s.moves.length <= 26);
+    // check with the independent sticker model
+    assert.deepEqual(applyMoves(solved(), `${SCRAMBLE} ${formatMoves(s.moves)}`), solved(), formatMoves(s.moves));
+  }
+  for (const s of sols.slice(0, 3)) {
+    console.log(`${s.moves.length}: ${formatMoves(s.moves)}`);
+    for (const st of s.steps) console.log(`   ${st.side === "inverse" ? `(${formatMoves(st.moves)})` : formatMoves(st.moves)}  // ${st.label}`);
+  }
+  const lengths = new Map<number, number>();
+  for (const s of sols) lengths.set(s.moves.length, (lengths.get(s.moves.length) ?? 0) + 1);
+  console.log("by length:", [...lengths].sort((a, b) => a[0] - b[0]).map(([l, n]) => `${l}:${n}`).join(" "));
+});
+
+test("loading a skeleton up to DR gives a DR state in the trainer", async () => {
+  const { parseNiss, stateAlg, skeletonText } = await import("./niss.ts");
+  const { hyperParityOf } = await import("./hyperparity.ts");
+  const sols = [...solve(parseMoves(SCRAMBLE), DEFAULT_OPTIONS)].slice(0, 20);
+  for (const s of sols) {
+    const steps = s.steps.map((st, i) => ({ ...st, moves: formatMoves(st.moves), count: st.moves.length, total: s.totals[i] }));
+    const dr = steps.findIndex((st) => st.kind === "DR");
+    const text = skeletonText(steps.slice(0, dr + 1));
+    assert.equal(hyperParityOf(stateAlg(SCRAMBLE, parseNiss(text))).length > 0, true, text);
+    // the full skeleton solves the cube
+    const all = stateAlg(SCRAMBLE, parseNiss(skeletonText(steps)));
+    assert.deepEqual(applyMoves(solved(), all), solved());
+  }
+});
+
+test("triggers: the DR case each trigger solves", async () => {
+  const { eoCandidates, drillDRs } = await import("./solver.ts");
+  // from a solved cube, the inverse of a trigger gives its case; EO is already done
+  const cases: Record<string, string> = { "R": "4e4c", "R U R": "2e3c", "R U2 R": "2e4c", "R U L": "8e7c" };
+  for (const [trig, name] of Object.entries(cases)) {
+    const sc = invertMoves(parseMoves(trig));
+    const eo = eoCandidates(sc, 0, false).find((e) => e.axis === "fb")!;
+    const { cases: after, drs } = drillDRs(sc, eo, { niss: false, maxTotal: 3, slack: 0, limit: 10, rzpMax: 3 });
+    assert.equal(after.find((c) => c.axis === "ud")?.name, name, trig);
+    const ud = drs.filter((d) => d.axis === "ud");
+    assert.ok(ud.some((d) => d.detail.family === trig && d.detail.rzp === ""), trig);
+  }
+});
+
+test("findable mode: short EO, DR made of setup moves + triggers", () => {
+  const opts = DEFAULT_OPTIONS;
+  const sols = [...solve(parseMoves(SCRAMBLE), opts)];
+  assert.ok(sols.length > 5);
+  for (const s of sols) {
+    const [eo, dr] = s.steps;
+    assert.ok(eo.moves.length <= opts.findable.eoMax);
+    assert.ok(dr.detail?.findable);
+    assert.ok(dr.moves.length === 0 || dr.detail.text.endsWith("]"), dr.detail.text); // DR ends with a trigger
+    assert.ok(parseMoves(dr.detail.rzp).length <= opts.findable.rzpMax);
+    if (dr.detail.rzp) assert.notEqual(dr.detail.family, "R U L"); // no RZP to 8e7c
+    assert.deepEqual(applyMoves(solved(), `${SCRAMBLE} ${formatMoves(s.moves)}`), solved());
+  }
+  // a single R from solved is the 4c4e case, solved by one trigger
+  // case names: bad corners, bad edges (edges counted both ways, so always even)
+  for (const s of sols) for (const c of s.steps[1].detail!.cases) {
+    const m = /^(\d)e(\d)c$/.exec(c);
+    assert.ok(m && +m[1] % 2 === 0 && +m[1] <= 8 && +m[2] <= 8, c);
+  }
+});
+
+test("drill: EO candidates and findable DRs are real DRs", async () => {
+  const { eoCandidates, drillDRs, describeDR } = await import("./solver.ts");
+  const { hyperParityOf } = await import("./hyperparity.ts");
+  const sc = parseMoves(SCRAMBLE);
+  const eos = eoCandidates(sc, 5, true);
+  assert.ok(eos.length > 10);
+  assert.ok(eos.every((e) => e.moves.length <= 5));
+  let checked = 0;
+  for (const eo of eos.slice(0, 15)) {
+    const { cases, drs } = drillDRs(sc, eo, { niss: true, maxTotal: 13, slack: 3, limit: 60, rzpMax: 3 });
+    assert.equal(cases.length, 4); // two DR axes × normal/inverse
+    for (const d of drs) {
+      assert.ok(d.total <= 13);
+      const normal = [...(eo.side === "normal" ? eo.moves : []), ...(d.side === "normal" ? d.moves : [])];
+      const inverse = [...(eo.side === "inverse" ? eo.moves : []), ...(d.side === "inverse" ? d.moves : [])];
+      const axes = hyperParityOf(formatMoves([...invertMoves(inverse), ...sc, ...normal])).map((r) => r.axis.toLowerCase().replace("lr", "rl"));
+      assert.ok(axes.includes(d.axis), `${formatMoves(eo.moves)} | ${d.detail.text}`);
+      assert.deepEqual(describeDR(sc, eo, d.side, d.axis, d.moves), d.detail);
+      checked++;
+    }
+  }
+  console.log("drill DRs checked:", checked);
+  assert.ok(checked > 0);
+});
+
+test("HTR steps are named after the case they solve, on their side", async () => {
+  const { hyperParityOf } = await import("./hyperparity.ts");
+  const sc = parseMoves(SCRAMBLE);
+  const sols = [...solve(sc, DEFAULT_OPTIONS)];
+  let inverseSeen = false;
+  for (const s of sols.slice(0, 300)) {
+    const drIdx = s.steps.findIndex((st) => st.kind === "DR");
+    const htr = s.steps[drIdx + 1];
+    const upTo = s.steps.slice(0, drIdx + 1);
+    const normal = upTo.filter((st) => st.side === "normal").flatMap((st) => st.moves);
+    const inverse = upTo.filter((st) => st.side === "inverse").flatMap((st) => st.moves);
+    const axis = { ud: "UD", fb: "FB", rl: "LR" }[s.steps[drIdx].label.split(" ")[1]];
+    const r = hyperParityOf(formatMoves([...invertMoves(inverse), ...sc, ...normal])).find((x) => x.axis === axis)!;
+    assert.equal(htr.label, `HTR ${r[htr.side].name}`);
+    if (htr.side === "inverse") inverseSeen = true;
+  }
+  assert.ok(inverseSeen);
+});
