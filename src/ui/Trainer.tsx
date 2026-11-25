@@ -3,7 +3,10 @@ import { applyAlg, eoStats, invertAlg, solvedEdges } from "../core/edges.ts";
 import { moveCount, parseNiss, stateAlg } from "../core/niss.ts";
 import { CubeViewer } from "./CubeViewer.tsx";
 import { StatsPanel } from "./StatsPanel.tsx";
-import { HyperParityPanel } from "./HyperParityPanel.tsx";
+import { CaseCard } from "./CaseCard.tsx";
+import { hyperParityOf, type HyperParity } from "../core/hyperparity.ts";
+import type { AxisEOStats } from "../core/edges.ts";
+import type { DRAxis } from "../core/cube.ts";
 
 const DEFAULT_SCRAMBLE = "R' U' F R2 B2 L2 B2 U R2 D2 U R2 D' B2 D' L' R B' R' F' R' B U B R' U' F";
 const PAPER_SCRAMBLE = "U' R2 L2 F2 B2 R2 F2 B2 U' B2 R2 L2 U' B2 R2 F2 U2 R2 L2 F2 U2 B2 L2 U F2 B2";
@@ -36,11 +39,11 @@ function analyse(scramble: string, solution: string) {
 export function Trainer() {
   const [scramble, setScramble] = usePersisted("fmc-trainer:scramble", DEFAULT_SCRAMBLE);
   const [solution, setSolution] = usePersisted("fmc-trainer:solution", "");
-  const [side, setSide] = useState<"normal" | "inverse">("normal");
   const [viz, setViz] = useState<"3D" | "2D">("3D");
   const [generating, setGenerating] = useState(false);
 
   const result = useMemo(() => analyse(scramble, solution), [scramble, solution]);
+  const hp = useMemo(() => (result.ok ? hyperParityOf(result.alg) : []), [result]);
 
   async function randomScramble() {
     setGenerating(true);
@@ -78,30 +81,46 @@ export function Trainer() {
       </section>
 
       {result.ok && (
-        <div className="grid">
-          <section className="card viewer">
-            <div className="row">
-              <div className="toggle">
-                <button className={side === "normal" ? "on" : ""} onClick={() => setSide("normal")}>Normal</button>
-                <button className={side === "inverse" ? "on" : ""} onClick={() => setSide("inverse")}>Inverse</button>
-              </div>
-              <div className="toggle">
-                <button className={viz === "3D" ? "on" : ""} onClick={() => setViz("3D")}>3D</button>
-                <button className={viz === "2D" ? "on" : ""} onClick={() => setViz("2D")}>2D</button>
-              </div>
+        <>
+          <div className="row side-controls">
+            <div className="toggle">
+              <button className={viz === "3D" ? "on" : ""} onClick={() => setViz("3D")}>3D</button>
+              <button className={viz === "2D" ? "on" : ""} onClick={() => setViz("2D")}>2D</button>
             </div>
-            <CubeViewer alg={side === "normal" ? result.alg : result.inverse} visualization={viz} />
-            <div className="muted small">
-              Current state: scramble{solution.trim() ? " + solution" : ""}. Inverse: <code>{result.inverse || "—"}</code>
-            </div>
-          </section>
-          <div className="stacks">
-            <HyperParityPanel alg={result.alg} />
-            <StatsPanel title="Bad edges — normal" stats={result.normal} />
-            <StatsPanel title="Bad edges — inverse" stats={result.inv} />
+            {!hp.length && <span className="muted small">Not in DR on any axis yet: the hyper-parity case appears once it is.</span>}
+            {hp.some((r) => r.axis !== "UD") && <span className="muted small">Hyper-parity labels are read with the DR axis as U/D.</span>}
           </div>
-        </div>
+          <SideRow title="Normal" alg={result.alg} viz={viz} cases={hp.map((r) => ({ axis: r.axis, h: r.normal }))} stats={result.normal} />
+          <SideRow title="Inverse" alg={result.inverse} viz={viz} cases={hp.map((r) => ({ axis: r.axis, h: r.inverse }))} stats={result.inv} />
+        </>
       )}
     </>
+  );
+}
+
+/** One side (normal or inverse): cube, hyper-parity case and bad-edge stats in one row. */
+function SideRow({ title, alg, viz, cases, stats }: {
+  title: string;
+  alg: string;
+  viz: "3D" | "2D";
+  cases: { axis: DRAxis; h: HyperParity }[];
+  stats: AxisEOStats[];
+}) {
+  return (
+    <section className="card side-row">
+      <div className="side-head">
+        <h2>{title}</h2>
+        <code className="muted small">{alg || "(solved)"}</code>
+      </div>
+      <div className="side-body">
+        <CubeViewer alg={alg} visualization={viz} />
+        <div className="side-cases">
+          {cases.length
+            ? cases.map((c) => <CaseCard key={c.axis} title={`DR ${c.axis}`} h={c.h} />)
+            : <div className="case empty muted small">Not in DR</div>}
+        </div>
+        <StatsPanel title="Bad edges" stats={stats} bare />
+      </div>
+    </section>
   );
 }

@@ -96,3 +96,16 @@ table.cross, table.records { border-collapse: collapse; font-size: 13px; }
 .records td.nm { font: 700 13px ui-monospace, Menlo, monospace; }
 .records td.input { max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
 .records td.input code { font-size: 12px; color: #4b5563; }
+
+/* normal / inverse rows, one on top of the other */
+.side-controls { margin: 16px 0 0; }
+.side-row { margin-top: 12px; }
+.side-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.side-head h2 { margin: 0; min-width: 64px; }
+.side-head code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-body { display: grid; grid-template-columns: 260px 300px 1fr; gap: 16px; align-items: start; }
+.side-cases { display: grid; gap: 8px; }
+.case.empty { display: flex; align-items: center; justify-content: center; min-height: 80px; }
+.stats-bare h2 { font-size: 13px; color: #6b7280; margin: 0 0 6px; }
+@media (max-width: 1000px) { .side-body { grid-template-columns: 1fr 1fr; } .stats-bare { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .side-body { grid-template-columns: 1fr; } }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { generateRandom, parseLines, toCSV, type LabRecord, type PasteResult } from "../core/lab.ts";
-import { caseNotes } from "./HyperParityPanel.tsx";
+import { caseNotes } from "./CaseCard.tsx";
 
 const STORAGE_KEY = "fmc-trainer:lab";
 const SHOW_ROWS = 300;

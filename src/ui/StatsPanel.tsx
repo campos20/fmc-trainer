@@ -1,8 +1,8 @@
 import type { AxisEOStats } from "../core/edges.ts";
 
-export function StatsPanel({ title, stats }: { title: string; stats: AxisEOStats[] }) {
+export function StatsPanel({ title, stats, bare }: { title: string; stats: AxisEOStats[]; bare?: boolean }) {
   return (
-    <section className="card">
+    <section className={bare ? "stats-bare" : "card"}>
       <h2>{title}</h2>
       <table className="stats">
         <thead>

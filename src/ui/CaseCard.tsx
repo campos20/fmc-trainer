@@ -1,5 +1,4 @@
 import type { HyperParity } from "../core/hyperparity.ts";
-import { hyperParityOf } from "../core/hyperparity.ts";
 
 const FB_COLS = ["0c", "4a", "4b", "2c"];
 const UD_ROWS = ["4d", "4a", "4b", "4c"];
@@ -32,7 +31,7 @@ function Maze({ h }: { h: HyperParity }) {
   );
 }
 
-function CaseCard({ title, h }: { title: string; h: HyperParity }) {
+export function CaseCard({ title, h }: { title: string; h: HyperParity }) {
   return (
     <div className="case">
       <div className="case-title">{title}</div>
@@ -50,26 +49,5 @@ function CaseCard({ title, h }: { title: string; h: HyperParity }) {
       </div>
       {caseNotes(h).map((n) => <p key={n} className="note">{n}</p>)}
     </div>
-  );
-}
-
-export function HyperParityPanel({ alg }: { alg: string }) {
-  const results = hyperParityOf(alg);
-  return (
-    <section className="card">
-      <h2>Hyper-parity (corners in DR)</h2>
-      {!results.length && (
-        <p className="muted">The cube is not in DR on any axis. Add DR moves in the solution box to see the case.</p>
-      )}
-      {results.map((r) => (
-        <div key={r.axis}>
-          <div className="muted">DR on {r.axis} axis{r.axis !== "UD" ? " (labels read with this axis as U/D)" : ""}</div>
-          <div className="cases">
-            <CaseCard title="Normal" h={r.normal} />
-            <CaseCard title="Inverse" h={r.inverse} />
-          </div>
-        </div>
-      ))}
-    </section>
   );
 }

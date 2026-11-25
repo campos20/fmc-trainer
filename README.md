@@ -30,7 +30,7 @@ Then open http://localhost:5173 in your browser.
 - **Solution so far**: moves you've found. Moves in parentheses go on the inverse (NISS), e.g. `R U (F' D)`. Everything below is computed on the current state: scramble plus solution.
 - **Bad edges**: for each axis (FB / LR / UD), the total, the per-layer counts (e.g. `132` = 1 in F, 3 in S, 2 in B) and which edges are bad, for the normal and the inverse state.
 - **Hyper-parity**: once the state is in DR (on any axis), shows the case on the normal and the inverse side: FB label (0c/4a/4b/2c), UD label (4a/4b/4c/4d), parity, and the exact number of quarter turns to bring corners into HTR. The short name is FB + QT, as in the paper (e.g. `2c4`). The 4×4 grid marks where the case sits in the maze.
-- The viewer shows the normal or inverse state, in 3D or as a 2D net.
+- **Normal and inverse are stacked**: the normal row is on top and the inverse row directly below. Each row has its cube, its hyper-parity case and its bad-edge stats, so the two can be compared at a glance. The 3D/2D switch applies to both cubes.
 - The scramble and solution are remembered between visits.
 
 ### Hyper-parity lab page
