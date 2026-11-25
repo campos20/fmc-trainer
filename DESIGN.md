@@ -114,15 +114,15 @@ scripts/       Node batch tools (lab dataset generation)
 
 ## 6. Milestones
 
-1. **Core model**: edges (done), corners, per-axis stats, inverse scramble.
-2. **UI shell**: Vite/React, scramble input, cubing.js viewer, stats panel for normal and inverse.
+1. **Core model**: edges, sticker-level model, per-axis stats, inverse scramble. (done)
+2. **UI shell**: Vite/React, scramble input, cubing.js viewer, stats panel for normal and inverse. (done)
 3. **EO solver**: 3 axes × NISS.
 4. **DR solver**: from a chosen EO, with XcYe labels.
 5. **HTR solver**: from a chosen DR, with subset labels.
-6. **Hyper-parity lab**: features, dataset table, export, Node batch script.
+6. **Hyper-parity lab**: classification, cross-table, export (done); later, feed it real DRs from the DR solver, and a Node batch script.
 7. Later: floppy / finish, saved sessions, cross-check against nissy.
 
 ## 7. Open questions
 
-- **Hyper parity**: which definition of the case to compute (see the chat). This decides the features stored in the lab.
+- ~~Hyper parity definition~~: settled. Rodney Kinney's *Hyper-Parity* (2020); implemented in `src/core/hyperparity.ts`.
 - HTR subset naming: follow nissy/mallard's labels, or your own?

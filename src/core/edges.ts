@@ -49,6 +49,14 @@ export function parseAlg(alg: string): Move[] {
   });
 }
 
+/** Inverse of an algorithm: reverse the order and invert each move. */
+export function invertAlg(alg: string): string {
+  return parseAlg(alg)
+    .reverse()
+    .map((m) => m.face + (m.amount === 1 ? "'" : m.amount === 2 ? "2" : ""))
+    .join(" ");
+}
+
 function quarter(s: EdgeState, face: Face): void {
   const c = CYCLES[face];
   const flipAxis = FACE_AXIS[face]; // a quarter turn flips EO only on its own axis

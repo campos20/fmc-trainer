@@ -13,3 +13,12 @@ test("superflip-ish sanity: single F flips 4 edges on FB only", () => {
   const stats = eoStats(applyAlg(solvedEdges(), "F"));
   assert.deepEqual(stats.map((s) => s.total), [4, 0, 0]);
 });
+
+test("invertAlg reverses and inverts; scramble + inverse is solved", async () => {
+  const { invertAlg } = await import("./edges.ts");
+  assert.equal(invertAlg("R U2 F'"), "F U2 R'");
+  const s = "R' U' F R2 B2 L2 B2 U R2 D2 U R2 D' B2 D' L' R B' R' F' R' B U B R' U' F";
+  const st = applyAlg(applyAlg(solvedEdges(), s), invertAlg(s));
+  assert.deepEqual(eoStats(st).map((x) => x.total), [0, 0, 0]);
+  assert.deepEqual(st.piece, [...Array(12).keys()]);
+});
