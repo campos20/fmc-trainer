@@ -24,6 +24,12 @@ export function About() {
         <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">GitHub issues</a>.
       </p>
 
+      <h3>Fair play</h3>
+      <p>
+        This trainer is for practice and for studying solutions after the fact. Using it, or any other solver,
+        on a competition's scrambles before that competition is over is cheating.
+      </p>
+
       <h3>Sponsor</h3>
       <p>
         FMC Trainer is free and has no ads. If it helps your solving, you can support its development on{" "}
