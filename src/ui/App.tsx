@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Trainer } from "./Trainer.tsx";
 import { Lab } from "./Lab.tsx";
 import { DrillPanel } from "./DrillPanel.tsx";
+import { Learn } from "./Learn.tsx";
+import { About } from "./About.tsx";
 
-type Page = "trainer" | "drill" | "lab";
-const PAGES: Page[] = ["trainer", "drill", "lab"];
+type Page = "trainer" | "drill" | "lab" | "learn" | "about";
+const PAGES: Page[] = ["trainer", "drill", "lab", "learn", "about"];
 
 export function App() {
   const [page, setPage] = useState<Page>(() => PAGES.find((p) => location.hash === `#${p}`) ?? "trainer");
@@ -25,9 +27,15 @@ export function App() {
           <button className={page === "trainer" ? "on" : ""} onClick={() => setPage("trainer")}>Trainer</button>
           <button className={page === "drill" ? "on" : ""} onClick={() => setPage("drill")}>DR drill</button>
           <button className={page === "lab" ? "on" : ""} onClick={() => setPage("lab")}>Hyper-parity lab</button>
+          <button className={page === "learn" ? "on" : ""} onClick={() => setPage("learn")}>Learn</button>
+          <button className={page === "about" ? "on" : ""} onClick={() => setPage("about")}>About</button>
         </nav>
       </header>
-      {page === "trainer" ? <Trainer /> : page === "drill" ? <DrillPanel onOpen={openInTrainer} /> : <Lab />}
+      {page === "trainer" ? <Trainer />
+        : page === "drill" ? <DrillPanel onOpen={openInTrainer} />
+        : page === "learn" ? <Learn onOpen={openInTrainer} />
+        : page === "about" ? <About />
+        : <Lab />}
     </main>
   );
 }

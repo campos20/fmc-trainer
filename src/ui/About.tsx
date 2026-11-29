@@ -1,0 +1,40 @@
+const REPO = "https://github.com/campos20/fmc-trainer";
+
+export function About() {
+  return (
+    <section className="card learn">
+      <h2>About</h2>
+      <p>
+        FMC Trainer helps you learn and practice Fewest Moves (FMC) solutions with the EO → DR → HTR method,
+        with NISS. It shows the bad edges and the DR case of any state, finds many solutions to compare with
+        your own, drills DR finding, and collects HTR hyper-parity cases.
+      </p>
+
+      <h3>Developer</h3>
+      <p>
+        Developed by <b>Alexandre Henrique Afonso Campos</b>
+        {" "}(<a href="https://github.com/campos20" target="_blank" rel="noreferrer">@campos20</a> on GitHub).
+      </p>
+
+      <h3>Source code</h3>
+      <p>
+        The project is open source: <a href={REPO} target="_blank" rel="noreferrer">{REPO.replace("https://", "")}</a>.
+        Bug reports, ideas and pull requests are welcome on{" "}
+        <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">GitHub issues</a>.
+      </p>
+
+      <h3>How it works</h3>
+      <p>
+        Everything runs in your browser: there is no server, and your scrambles, drill history and lab records
+        stay in your browser's storage. The solver builds exact lookup tables for each step the first time it
+        runs (about half a second), in a background worker.
+      </p>
+
+      <h3>Credits</h3>
+      <ul>
+        <li>Rodney Kinney, <i>Hyper-Parity</i> (2020), for the classification of DR cases.</li>
+        <li><a href="https://js.cubing.net/cubing/" target="_blank" rel="noreferrer">cubing.js</a>, for random-state scrambles and the cube viewer.</li>
+      </ul>
+    </section>
+  );
+}

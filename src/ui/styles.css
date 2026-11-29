@@ -154,3 +154,25 @@ table.cases td .chip { margin-left: 6px; }
 table.drills { width: 100%; }
 table.drills td.num { font-weight: 700; font-variant-numeric: tabular-nums; }
 ul.attempts { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: 14px; }
+
+/* Learn / About */
+.learn { line-height: 1.55; font-size: 15px; }
+.learn p, .learn ul, .learn ol { max-width: 820px; }
+.learn h3 { font-size: 14px; margin: 18px 0 6px; }
+.learn li { margin: 3px 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+pre.formula { font: 14px ui-monospace, Menlo, monospace; background: #f4f5f7; padding: 8px 12px; border-radius: 6px; display: inline-block; margin: 0 0 8px; }
+table.learn-table { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+table.learn-table th, table.learn-table td { padding: 4px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+table.learn-table td.num { font-variant-numeric: tabular-nums; text-align: right; }
+.try .row { margin-top: 0; }
+.try-cube { max-width: 420px; }
+.patterns { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0; }
+.pattern { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px; width: 180px; }
+.pattern .row { margin-top: 0; gap: 16px; }
+.pattern figcaption { font-size: 13px; margin-top: 6px; }
+.pat-face { text-align: center; }
+.pat-grid { display: grid; grid-template-columns: 24px 24px; gap: 3px; background: #c9ccd2; padding: 3px; border-radius: 4px; }
+.pat-grid span { width: 24px; height: 24px; background: #fff; border-radius: 2px; }
+.pat-grid span.bad { background: var(--bad); }
+.pat-name { font-size: 11px; color: #6b7280; margin-top: 2px; }

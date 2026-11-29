@@ -11,6 +11,7 @@ A local-only trainer for FMC (Fewest Moves) solutions by the EO → DR → HTR r
 - [x] Solver: EO → DR → HTR → finish with NISS, listing many solutions (≤ 26 moves by default)
 - [x] Findable mode: EO ≤ 5, DR = RZP ≤ 3 + setup + trigger (R, R U R, R U2 R, R U L)
 - [x] DR drill: find a DR after a given EO, then compare with the findable DRs
+- [x] Learn page (EO, DR, HTR, reading DR cases) and About page
 - [x] Continue from a given start: finish solutions from the moves already found (EO, DR or HTR)
 
 ## Requirements
@@ -67,6 +68,14 @@ Then open http://localhost:5173 in your browser.
 - Or generate random DR states (random walks in ⟨U, D, R2, L2, F2, B2⟩).
 - The cross-table counts normal case × inverse case. Click a cell to filter the records.
 - Export everything as CSV or JSON for your own analysis. Records are kept in browser storage.
+
+### Learn page
+
+A guide for people learning the method: the route and typical step lengths, NISS, how to spot bad edges (EO), what DR is and how its cases and triggers work, what HTR is, and how to read a DR case name such as `4a1` or `2c3` (counting bad corners on F/B, telling 4a from 4b, the QT and the UD label), with a table of every case. Every example can be shown as a cube or opened in the trainer. The case table and the 4a/4b rule are checked by tests against the solver's own classification.
+
+### About page
+
+Who made the trainer, a link to the source code on GitHub, and credits.
 
 ### About the QT count
 
