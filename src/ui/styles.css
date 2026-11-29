@@ -271,7 +271,8 @@ table.learn-table th, table.learn-table td { padding: 4px 8px; border-bottom: 1p
 @media (min-width: 640px) { table.learn-table th, table.learn-table td { padding: 4px 12px; } }
 table.learn-table td.num { font-variant-numeric: tabular-nums; text-align: right; }
 .try .row { margin-top: 0; }
-.try-cube { max-width: 420px; }
+.try-cube { max-width: 420px; margin-top: 6px; }
+.small-toggle button { font-size: 13px; padding: 4px 10px; }
 .patterns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 @media (min-width: 640px) { .patterns { display: flex; flex-wrap: wrap; gap: 16px; } }
 .pattern { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; box-sizing: border-box; }
@@ -295,3 +296,17 @@ fieldset.setting { border: 1px solid var(--line); border-radius: 8px; padding: 8
 fieldset.setting legend { font-weight: 600; font-size: 14px; padding: 0 4px; }
 label.choice { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
 label.choice input { width: 18px; height: 18px; margin: 0; }
+/* Learn, all cases: on phones the example (and its cube) gets a full-width line under the numbers */
+table.cases-table thead, table.cases-table tbody { display: block; }
+table.cases-table tr { display: grid; grid-template-columns: 3.5em 4.5em 1fr 3.5em; column-gap: 8px; border-bottom: 1px solid var(--line-soft); }
+table.cases-table th, table.cases-table td { border-bottom: none; padding: 4px 0; }
+table.cases-table th:last-child { display: none; }
+table.cases-table td:last-child { grid-column: 1 / -1; padding-bottom: 8px; }
+table.cases-table td.num { white-space: nowrap; }
+@media (min-width: 640px) {
+  table.cases-table thead { display: table-header-group; } table.cases-table tbody { display: table-row-group; }
+  table.cases-table tr { display: table-row; }
+  table.cases-table th, table.cases-table td { padding: 4px 12px; border-bottom: 1px solid var(--line-soft); }
+  table.cases-table th:last-child { display: table-cell; }
+  table.cases-table td:last-child { padding-bottom: 4px; }
+}

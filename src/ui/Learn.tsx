@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { CubeViewer } from "./CubeViewer.tsx";
 import { CASES, DR_CORNER_STATES, SPOTS, type Spot } from "../core/cases.ts";
 
@@ -26,9 +26,14 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-/** A cube state to look at: hidden until asked, so the page stays light. */
+/** A cube state to look at: hidden until asked, so the page stays light. The 3D/2D switch is shared by the whole page. */
+type Viz = "3D" | "2D";
+/** One 3D/2D choice for the whole page: switching any cube switches them all. */
+const VizContext = createContext<{ viz: Viz; setViz: (v: Viz) => void }>({ viz: "3D", setViz: () => {} });
+
 function Try({ alg, caption, onOpen }: { alg: string; caption?: string; onOpen: Open }) {
   const [show, setShow] = useState(false);
+  const { viz, setViz } = useContext(VizContext);
   return (
     <div className="try">
       <div className="row">
@@ -37,7 +42,15 @@ function Try({ alg, caption, onOpen }: { alg: string; caption?: string; onOpen: 
         <button className="link" onClick={() => setShow(!show)}>{show ? "hide cube" : "show cube"}</button>
         <button className="link" onClick={() => onOpen(alg, "")}>open in trainer</button>
       </div>
-      {show && <div className="try-cube"><CubeViewer alg={alg} visualization="2D" /></div>}
+      {show && (
+        <div className="try-cube">
+          <div className="toggle small-toggle">
+            <button className={viz === "3D" ? "on" : ""} onClick={() => setViz("3D")}>3D</button>
+            <button className={viz === "2D" ? "on" : ""} onClick={() => setViz("2D")}>2D</button>
+          </div>
+          <CubeViewer alg={alg} visualization={viz} />
+        </div>
+      )}
     </div>
   );
 }
@@ -59,8 +72,9 @@ function Pattern({ f, b, label }: { f: Spot[]; b: Spot[]; label: string }) {
 }
 
 export function Learn({ onOpen }: { onOpen: Open }) {
+  const [viz, setViz] = useState<Viz>("3D");
   return (
-    <>
+    <VizContext.Provider value={{ viz, setViz }}>
       <section className="card learn">
         <h2>Learn: EO, DR and HTR</h2>
         <p>
@@ -346,6 +360,6 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           <li>The <b>About</b> page has a link to this project's source code.</li>
         </ul>
       </Section>
-    </>
+    </VizContext.Provider>
   );
 }
