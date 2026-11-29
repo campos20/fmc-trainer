@@ -23,10 +23,11 @@ The UI is **mobile first**. Many people open it on a phone.
 - Touch targets are at least 40px tall on phones (`button` has `min-height: 40px` below 640px; link buttons and chips 32px).
 - Text inputs and selects use 16px text on phones, so iOS doesn't zoom in when they get focus.
 - Before you finish a UI change, check it at a phone width (360–390px) and on desktop.
+- Navigation is a standard menu bar (`App.tsx`): brand and links in a row from 900px, a ☰ button that opens a vertical list on phones. Pages are hash links (`#drill`, `#learn`, …; no hash is the trainer), so back/forward and shared links work. A new page goes in the `MENU` list.
 
 ## UI: light and dark themes
 
-The UI has a light and a dark theme. It follows the system setting by default, and the header button (`ThemeToggle.tsx`) switches between Auto, Light and Dark.
+The UI has a light and a dark theme. It follows the system setting by default; the Settings page (`Settings.tsx`) switches between Auto, Light and Dark. The choice is applied by `useTheme` (`theme.ts`), called once in `App`.
 
 - Use the color variables in `styles.css` (`--text`, `--muted`, `--surface`, `--line`, `--accent`, `--bad`, …), never hard-coded colors. Each variable has a value in both theme blocks (`:root[data-theme="light"]` and `:root[data-theme="dark"]`). A new color means adding it to both.
 - `index.html` sets `data-theme` before the first paint, so the page never flashes the wrong theme. Keep that script small and free of imports.
