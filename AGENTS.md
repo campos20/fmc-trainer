@@ -24,6 +24,14 @@ The UI is **mobile first**. Many people open it on a phone.
 - Text inputs and selects use 16px text on phones, so iOS doesn't zoom in when they get focus.
 - Before you finish a UI change, check it at a phone width (360–390px) and on desktop.
 
+## UI: light and dark themes
+
+The UI has a light and a dark theme. It follows the system setting by default, and the header button (`ThemeToggle.tsx`) switches between Auto, Light and Dark.
+
+- Use the color variables in `styles.css` (`--text`, `--muted`, `--surface`, `--line`, `--accent`, `--bad`, …), never hard-coded colors. Each variable has a value in both theme blocks (`:root[data-theme="light"]` and `:root[data-theme="dark"]`). A new color means adding it to both.
+- `index.html` sets `data-theme` before the first paint, so the page never flashes the wrong theme. Keep that script small and free of imports.
+- Check UI changes in both themes.
+
 ## Conventions
 
 - Commit and push straight to `main`; there are no feature branches. Each push to `main` runs the tests and deploys to GitHub Pages (`.github/workflows/deploy.yml`).
