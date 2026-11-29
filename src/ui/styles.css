@@ -176,3 +176,8 @@ table.learn-table td.num { font-variant-numeric: tabular-nums; text-align: right
 .pat-grid span { width: 24px; height: 24px; background: #fff; border-radius: 2px; }
 .pat-grid span.bad { background: var(--bad); }
 .pat-name { font-size: 11px; color: #6b7280; margin-top: 2px; }
+a.sponsor {
+  display: inline-block; font-size: 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px;
+  color: #bf3989; background: #fff; text-decoration: none;
+}
+a.sponsor:hover { border-color: #bf3989; }

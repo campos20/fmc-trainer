@@ -75,7 +75,7 @@ A guide for people learning the method: the route and typical step lengths, NISS
 
 ### About page
 
-Who made the trainer, a link to the source code on GitHub, and credits.
+Who made the trainer, a link to the source code on GitHub, a link to sponsor its development, and credits.
 
 ### About the QT count
 
@@ -99,3 +99,7 @@ UD 101 U:UB | E: | D:DR
 
 - `npm run build` type-checks and builds a static copy into `dist/`.
 - `npm run preview` serves that build locally.
+
+## Sponsor
+
+If FMC Trainer helps you, you can support it on [GitHub Sponsors](https://github.com/sponsors/campos20).

@@ -1,4 +1,5 @@
 const REPO = "https://github.com/campos20/fmc-trainer";
+export const SPONSOR = "https://github.com/sponsors/campos20";
 
 export function About() {
   return (
@@ -22,6 +23,13 @@ export function About() {
         Bug reports, ideas and pull requests are welcome on{" "}
         <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">GitHub issues</a>.
       </p>
+
+      <h3>Sponsor</h3>
+      <p>
+        FMC Trainer is free and has no ads. If it helps your solving, you can support its development on{" "}
+        <a href={SPONSOR} target="_blank" rel="noreferrer">GitHub Sponsors</a>.
+      </p>
+      <p><a className="sponsor" href={SPONSOR} target="_blank" rel="noreferrer">♥ Sponsor</a></p>
 
       <h3>How it works</h3>
       <p>

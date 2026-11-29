@@ -3,7 +3,7 @@ import { Trainer } from "./Trainer.tsx";
 import { Lab } from "./Lab.tsx";
 import { DrillPanel } from "./DrillPanel.tsx";
 import { Learn } from "./Learn.tsx";
-import { About } from "./About.tsx";
+import { About, SPONSOR } from "./About.tsx";
 
 type Page = "trainer" | "drill" | "lab" | "learn" | "about";
 const PAGES: Page[] = ["trainer", "drill", "lab", "learn", "about"];
@@ -30,6 +30,7 @@ export function App() {
           <button className={page === "learn" ? "on" : ""} onClick={() => setPage("learn")}>Learn</button>
           <button className={page === "about" ? "on" : ""} onClick={() => setPage("about")}>About</button>
         </nav>
+        <a className="sponsor" href={SPONSOR} target="_blank" rel="noreferrer" title="Support FMC Trainer on GitHub Sponsors">♥ Sponsor</a>
       </header>
       {page === "trainer" ? <Trainer />
         : page === "drill" ? <DrillPanel onOpen={openInTrainer} />
