@@ -81,7 +81,7 @@ export function Trainer() {
         {!result.ok && <p className="error">{result.error}</p>}
       </section>
 
-      {result.ok && <SolverPanel scramble={parseNiss(scramble).normal} onLoad={(text) => setSolution(text)} />}
+      {result.ok && <SolverPanel scramble={parseNiss(scramble).normal} start={solution} onLoad={(text) => setSolution(text)} />}
 
       {result.ok && (
         <>

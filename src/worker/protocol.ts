@@ -2,10 +2,15 @@ import type { DRDetail, DrillCase, SolveOptions } from "../core/solver.ts";
 import type { AxisName } from "../core/cubie.ts";
 import type { HyperParity } from "../core/hyperparity.ts";
 
-export interface SolveRequest { scramble: string; options: SolveOptions }
+export interface SolveRequest {
+  scramble: string;
+  options: SolveOptions;
+  /** moves already found, in NISS notation: every solution starts with them */
+  start?: string;
+}
 
 export interface StepDTO {
-  kind: "EO" | "DR" | "HTR" | "Finish";
+  kind: "Start" | "EO" | "DR" | "HTR" | "Finish";
   label: string;
   side: "normal" | "inverse";
   moves: string;
@@ -30,6 +35,8 @@ export interface SolutionDTO {
 export type SolveMessage =
   | { type: "progress"; eoDone: number; eoTotal: number; found: number; phase: "tables" | "search" }
   | { type: "solutions"; items: SolutionDTO[] }
+  /** the step the start has reached, e.g. "DR ud" */
+  | { type: "start"; stage: string }
   | { type: "done"; ms: number; found: number }
   | { type: "error"; message: string };
 

@@ -11,6 +11,7 @@ A local-only trainer for FMC (Fewest Moves) solutions by the EO → DR → HTR r
 - [x] Solver: EO → DR → HTR → finish with NISS, listing many solutions (≤ 26 moves by default)
 - [x] Findable mode: EO ≤ 5, DR = RZP ≤ 3 + setup + trigger (R, R U R, R U2 R, R U L)
 - [x] DR drill: find a DR after a given EO, then compare with the findable DRs
+- [x] Continue from a given start: finish solutions from the moves already found (EO, DR or HTR)
 
 ## Requirements
 
@@ -39,6 +40,7 @@ Then open http://localhost:5173 in your browser.
 
 - **Find solutions** searches EO → DR → HTR → finish on all axes, with NISS on each step, and lists every distinct solution up to the max length (26 by default), shortest first. The first run builds lookup tables (about half a second).
 - Chips show how many solutions there are of each length; click one to see only that length.
+- **Continue from solution so far** makes every solution start with the moves in the *Solution so far* box (NISS parentheses allowed). The search goes on from the furthest step those moves reach: nothing yet (EO is searched next), EO (on each axis it holds), DR, or HTR. The step reached is shown next to the button, and the start appears as a *Start* row in each skeleton. The move limits (max length, EO + DR, skeleton) count the start's moves too.
 - **Best solution per DR only** (on by default) hides solutions that share the same EO + DR, so the list shows different ideas rather than variations of one finish.
 - Click a solution to see its skeleton: each step with its moves (inverse moves in parentheses), step length and running total. Each row also shows the hyper-parity case of the DR state, normal and inverse.
 - **Load up to here** puts the skeleton up to that step into the solution box, so you can look at the cube, the bad edges and the hyper-parity case at that point.

@@ -20,7 +20,8 @@ function DRTag({ st }: { st: StepDTO }) {
   );
 }
 
-export function SolverPanel({ scramble, onLoad }: { scramble: string; onLoad: (text: string) => void }) {
+/** `start` is the "solution so far" text (NISS notation); with `fromStart`, every solution begins with it. */
+export function SolverPanel({ scramble, start, onLoad }: { scramble: string; start: string; onLoad: (text: string) => void }) {
   const [opts, setOpts] = useState<SolveOptions>(DEFAULT_OPTIONS);
   const [sortMode, setSortMode] = useState<SortMode>("dr");
   const [maxDrQT, setMaxDrQT] = useState<number | null>(null);
@@ -32,6 +33,8 @@ export function SolverPanel({ scramble, onLoad }: { scramble: string; onLoad: (t
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<number | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [fromStart, setFromStart] = useState(false);
+  const [startStage, setStartStage] = useState("");
   const worker = useRef<Worker | null>(null);
   const solvedFor = useRef("");
 
@@ -50,13 +53,17 @@ export function SolverPanel({ scramble, onLoad }: { scramble: string; onLoad: (t
     setShown(PAGE);
     setLengthFilter(null);
     setRunning(true);
-    solvedFor.current = scramble;
+    const useStart = fromStart && start.trim() !== "";
+    solvedFor.current = useStart ? `${scramble}|${start}` : scramble;
+    setStartStage("");
     const w = new Worker(new URL("../worker/solver.worker.ts", import.meta.url), { type: "module" });
     worker.current = w;
     w.onmessage = (e: MessageEvent<SolveMessage>) => {
       const m = e.data;
       if (m.type === "progress") {
         setStatus(m.phase === "tables" ? "Building tables (first run only)…" : `Searching… EO ${m.eoDone}/${m.eoTotal}, ${m.found} solutions`);
+      } else if (m.type === "start") {
+        setStartStage(m.stage);
       } else if (m.type === "solutions") {
         setSolutions((prev) => [...prev, ...m.items]);
       } else if (m.type === "done") {
@@ -69,7 +76,7 @@ export function SolverPanel({ scramble, onLoad }: { scramble: string; onLoad: (t
         w.terminate();
       }
     };
-    w.postMessage({ scramble, options: opts });
+    w.postMessage({ scramble, options: opts, start: useStart ? start : undefined });
   }
 
   const sorted = useMemo(() => [...solutions].sort((a, b) =>
@@ -93,7 +100,8 @@ export function SolverPanel({ scramble, onLoad }: { scramble: string; onLoad: (t
     });
   }, [sorted, onePerDR, lengthFilter, maxDrQT]);
 
-  const stale = solutions.length > 0 && solvedFor.current !== scramble;
+  const hasStart = start.trim() !== "";
+  const stale = solutions.length > 0 && solvedFor.current !== (fromStart && hasStart ? `${scramble}|${start}` : scramble);
   const fd = opts.findable;
   const setFd = (patch: Partial<SolveOptions["findable"]>) => setOpts({ ...opts, findable: { ...fd, ...patch } });
   const num = (v: number, set: (n: number) => void, min = 0, max = 40) => (
@@ -112,10 +120,14 @@ export function SolverPanel({ scramble, onLoad }: { scramble: string; onLoad: (t
         <label className="small">
           <input type="checkbox" checked={opts.niss} onChange={(e) => setOpts({ ...opts, niss: e.target.checked })} /> NISS
         </label>
+        <label className="small" title="Every solution starts with the moves in “Solution so far”: the search goes on from the step they reach (none, EO, DR or HTR)">
+          <input type="checkbox" checked={fromStart} disabled={!hasStart} onChange={(e) => setFromStart(e.target.checked)} /> Continue from solution so far
+        </label>
         {running ? <button onClick={stop}>Stop</button> : <button className="primary" onClick={run}>Find solutions</button>}
         <button className="link" onClick={() => setShowSettings(!showSettings)}>{showSettings ? "Hide" : "Search"} settings</button>
         <span className="muted small">{status}</span>
-        {stale && <span className="note-inline small">Scramble changed: search again</span>}
+        {startStage && <span className="small">Start reaches: <b>{startStage}</b></span>}
+        {stale && <span className="note-inline small">Scramble or start changed: search again</span>}
       </div>
 
       {fd.on && (
@@ -187,7 +199,7 @@ export function SolverPanel({ scramble, onLoad }: { scramble: string; onLoad: (t
                   <span className="sol-drlen" title="moves after EO + DR">{eoDrLength(s)}</span>
                   <code className="sol-moves">{s.moves}</code>
                   <span className="sol-tags">
-                    {s.steps.slice(0, 2).map((st) => st.label.split(" (")[0]).join(" → ")}
+                    {s.steps.filter((st) => st.kind !== "Start").slice(0, 2).map((st) => st.label.split(" (")[0]).join(" → ")}
                     {drStep(s)?.detail && <> · <DRTag st={drStep(s)!} /></>}
                     {s.drCase && <> · DR case <b>{s.drCase.normal.name}</b> / inv <b>{s.drCase.inverse.name}</b></>}
                   </span>

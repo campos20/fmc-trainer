@@ -9,7 +9,7 @@
 //   finish  from HTR                           U2 D2 R2 L2 F2 B2          96 × 24³
 
 import {
-  cancel, faceOf, moveName as moveNameOf, findRotation, fromMoves, invertMoves, invertRotation, MOVE_CUBES, multiply, rotateMoves, solvedCube,
+  cancel, faceOf, moveName as moveNameOf, findRotation, fromMoves, invertMoves, invertRotation, isSolved, MOVE_CUBES, multiply, rotateMoves, solvedCube,
   type AxisName, type Cubie,
 } from "./cubie.ts";
 import { hyperParityOf, type HyperParity } from "./hyperparity.ts";
@@ -414,7 +414,7 @@ function decomposeDR(framed: number[], rzpMax: number): { rzp: number; setup: nu
 // ---------- pipeline ----------
 export type Side = "normal" | "inverse";
 export interface StepRecord {
-  kind: "EO" | "DR" | "HTR" | "Finish";
+  kind: "Start" | "EO" | "DR" | "HTR" | "Finish";
   label: string;
   side: Side;
   moves: number[];
@@ -488,30 +488,93 @@ function runStep(step: Step, scramble: number[], p: Partial, side: Side, rot: nu
 
 export interface Progress { eoDone: number; eoTotal: number; found: number }
 
-/** Yields full solutions as they are found (not sorted). */
-export function* solve(scramble: number[], opts: SolveOptions = DEFAULT_OPTIONS, onProgress?: (p: Progress) => void): Generator<FullSolution> {
+/** Where a start (scramble + moves already found) stands: the most advanced step it has reached. */
+export type StartStage =
+  | { stage: "none" }
+  | { stage: "EO"; axes: AxisName[] }
+  | { stage: "DR"; axes: AxisName[] }
+  | { stage: "HTR" }
+  | { stage: "solved" };
+
+/** Moves already found, in NISS form: normal moves, and moves on the inverse. */
+export interface Start { normal: number[]; inverse: number[] }
+
+export function startStage(scramble: number[], start: Start): StartStage {
+  const T = getTables();
+  const c = fromMoves(stateMoves(scramble, { ...start, steps: [] }, "normal"));
+  if (isSolved(c)) return { stage: "solved" };
+  const inFrame = (rot: number[]) => fromMoves(rotateMoves(stateMoves(scramble, { ...start, steps: [] }, "normal"), rot));
+  const eoOn = (axis: AxisName) => T.eo.dist[T.eo.start(inFrame(findRotation([[axis, "fb"]])))] === 0;
+  const drOn = (axis: AxisName) => {
+    const other = AXES.find((a) => a !== axis)!;
+    const f = inFrame(findRotation([[axis, "ud"], [other, "fb"]]));
+    return T.eo.dist[T.eo.start(f)] === 0 && T.dr.dist[T.dr.start(f)] === 0;
+  };
+  const drAxes = AXES.filter(drOn);
+  if (drAxes.length) {
+    const f = inFrame(findRotation([[drAxes[0], "ud"]]));
+    if (T.htr.dist[T.htr.start(f)] === 0) return { stage: "HTR" };
+    return { stage: "DR", axes: drAxes };
+  }
+  const eoAxes = AXES.filter(eoOn);
+  return eoAxes.length ? { stage: "EO", axes: eoAxes } : { stage: "none" };
+}
+
+/** Yields full solutions as they are found (not sorted). With `start`, every solution begins with those moves. */
+export function* solve(scramble: number[], opts: SolveOptions = DEFAULT_OPTIONS, onProgress?: (p: Progress) => void, start?: Start): Generator<FullSolution> {
   const T = getTables();
   const sides: Side[] = opts.niss ? ["normal", "inverse"] : ["normal"];
   const empty: Partial = { normal: [], inverse: [], steps: [] };
   const seen = new Set<string>();
   const fd = opts.findable ?? { ...DEFAULT_OPTIONS.findable, on: false };
+  let found = 0;
 
-  // EO on every axis and side
-  const eos: { p: Partial; axis: AxisName }[] = [];
-  for (const axis of AXES) {
-    const rot = findRotation([[axis, "fb"]]);
-    for (const side of sides) {
-      for (const sol of runStep(T.eo, scramble, empty, side, rot, opts.eo.slack, fd.on ? Math.min(fd.eoMax, opts.eo.maxLen) : opts.eo.maxLen, opts.eo.perAxis)) {
-        eos.push({ p: extend(empty, { kind: "EO", label: `EO ${axis}`, side, moves: sol }), axis });
+  // the start, as one step per side
+  let base = empty;
+  if (start?.normal.length) base = extend(base, { kind: "Start", label: "Start", side: "normal", moves: start.normal });
+  if (start?.inverse.length) base = extend(base, { kind: "Start", label: "Start", side: "inverse", moves: start.inverse });
+  const stage = start ? startStage(scramble, start) : { stage: "none" as const };
+
+  function* emit(full: Partial, drCase?: DRCase): Generator<FullSolution> {
+    const moves = finalMoves(full);
+    if (moves.length > opts.maxLength) return;
+    const key = moves.join(",");
+    if (seen.has(key)) return;
+    seen.add(key);
+    found++;
+    const totals: number[] = [];
+    let acc: Partial = empty;
+    for (const st of full.steps) { acc = extend(acc, st); totals.push(partialLength(acc)); }
+    if (totals.length) totals[totals.length - 1] = moves.length;
+    yield { moves, steps: full.steps, totals, drCase };
+  }
+
+  function* fromHTR(htrP: Partial, drCase?: DRCase): Generator<FullSolution> {
+    const fBudget = opts.maxLength - partialLength(htrP);
+    if (fBudget < 0) return;
+    // the finish is the same length on either side; do it on the normal side
+    for (const fin of runStep(T.finish, scramble, htrP, "normal", [0, 1, 2, 3, 4, 5], opts.finish.slack, fBudget, opts.finish.limit)) {
+      yield* emit(extend(htrP, { kind: "Finish", label: "Finish", side: "normal", moves: fin }), drCase);
+    }
+  }
+
+  function* fromDR(drP: Partial, drAxis: AxisName): Generator<FullSolution> {
+    const htrRot = findRotation([[drAxis, "ud"]]);
+    const drCase = drCaseOf(scramble, drP, drAxis);
+    for (const htrSide of sides) {
+      const hBudget = opts.htr.maxTotal - partialLength(drP);
+      if (hBudget < 0) continue;
+      for (const htrSol of runStep(T.htr, scramble, drP, htrSide, htrRot, opts.htr.slack, hBudget, opts.htr.perSide)) {
+        // name the HTR step after the case it solves, on the side it is done on: "HTR 4a1"
+        const htrCase = drCase?.[htrSide].name;
+        const htrP = extend(drP, { kind: "HTR", label: htrCase ? `HTR ${htrCase}` : "HTR", side: htrSide, moves: htrSol });
+        if (partialLength(htrP) > opts.htr.maxTotal) continue;
+        yield* fromHTR(htrP, drCase);
       }
     }
   }
-  eos.sort((a, b) => partialLength(a.p) - partialLength(b.p));
 
-  let found = 0;
-  for (let i = 0; i < eos.length; i++) {
-    onProgress?.({ eoDone: i, eoTotal: eos.length, found });
-    const { p: eoP, axis: eoAxis } = eos[i];
+  function* fromEO(eoP: Partial, eoAxis: AxisName): Generator<FullSolution> {
     for (const drAxis of AXES) {
       if (drAxis === eoAxis) continue;
       const drRot = findRotation([[drAxis, "ud"], [eoAxis, "fb"]]);
@@ -532,39 +595,43 @@ export function* solve(scramble: number[], opts: SolveOptions = DEFAULT_OPTIONS,
           const detail = drDetail(drStart, framed, drSol, d.rzp, d.setup, d.family, d.findable);
           const drP = extend(eoP, { kind: "DR", label: `DR ${drAxis} (from EO ${eoAxis})`, side: drSide, moves: drSol, detail });
           if (partialLength(drP) > opts.dr.maxTotal) continue;
-          const htrRot = findRotation([[drAxis, "ud"]]);
-          const drCase = drCaseOf(scramble, drP, drAxis);
-          for (const htrSide of sides) {
-            const hBudget = opts.htr.maxTotal - partialLength(drP);
-            if (hBudget < 0) continue;
-            for (const htrSol of runStep(T.htr, scramble, drP, htrSide, htrRot, opts.htr.slack, hBudget, opts.htr.perSide)) {
-              // name the HTR step after the case it solves, on the side it is done on: "HTR 4a1"
-              const htrCase = drCase?.[htrSide].name;
-              const htrP = extend(drP, { kind: "HTR", label: htrCase ? `HTR ${htrCase}` : "HTR", side: htrSide, moves: htrSol });
-              if (partialLength(htrP) > opts.htr.maxTotal) continue;
-              const fBudget = opts.maxLength - partialLength(htrP);
-              if (fBudget < 0) continue;
-              // the finish is the same length on either side; do it on the normal side
-              const finishes = runStep(T.finish, scramble, htrP, "normal", [0, 1, 2, 3, 4, 5], opts.finish.slack, fBudget, opts.finish.limit);
-              for (const fin of finishes) {
-                const full = extend(htrP, { kind: "Finish", label: "Finish", side: "normal", moves: fin });
-                const moves = finalMoves(full);
-                if (moves.length > opts.maxLength) continue;
-                const key = moves.join(",");
-                if (seen.has(key)) continue;
-                seen.add(key);
-                found++;
-                const totals: number[] = [];
-                let acc: Partial = empty;
-                for (const st of full.steps) { acc = extend(acc, st); totals.push(partialLength(acc)); }
-                totals[totals.length - 1] = moves.length;
-                yield { moves, steps: full.steps, totals, drCase };
-              }
-            }
-          }
+          yield* fromDR(drP, drAxis);
         }
       }
     }
+  }
+
+  // continue from the most advanced step the start has reached
+  if (stage.stage === "solved") { yield* emit(base); return; }
+  if (stage.stage === "HTR") { yield* fromHTR(base); return; }
+  if (stage.stage === "DR") {
+    for (let i = 0; i < stage.axes.length; i++) {
+      onProgress?.({ eoDone: i, eoTotal: stage.axes.length, found });
+      yield* fromDR(base, stage.axes[i]);
+    }
+    onProgress?.({ eoDone: stage.axes.length, eoTotal: stage.axes.length, found });
+    return;
+  }
+
+  // EO on every axis and side (or the EO axes the start already has)
+  const eos: { p: Partial; axis: AxisName }[] = [];
+  if (stage.stage === "EO") {
+    for (const axis of stage.axes) eos.push({ p: base, axis });
+  } else {
+    for (const axis of AXES) {
+      const rot = findRotation([[axis, "fb"]]);
+      for (const side of sides) {
+        for (const sol of runStep(T.eo, scramble, base, side, rot, opts.eo.slack, fd.on ? Math.min(fd.eoMax, opts.eo.maxLen) : opts.eo.maxLen, opts.eo.perAxis)) {
+          eos.push({ p: extend(base, { kind: "EO", label: `EO ${axis}`, side, moves: sol }), axis });
+        }
+      }
+    }
+  }
+  eos.sort((a, b) => partialLength(a.p) - partialLength(b.p));
+
+  for (let i = 0; i < eos.length; i++) {
+    onProgress?.({ eoDone: i, eoTotal: eos.length, found });
+    yield* fromEO(eos[i].p, eos[i].axis);
   }
   onProgress?.({ eoDone: eos.length, eoTotal: eos.length, found });
 }

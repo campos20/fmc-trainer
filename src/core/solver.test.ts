@@ -140,3 +140,37 @@ test("HTR steps are named after the case they solve, on their side", async () =>
   }
   assert.ok(inverseSeen);
 });
+
+test("continue from a start: every solution begins with it, from the step it reaches", async () => {
+  const { startStage } = await import("./solver.ts");
+  const sc = parseMoves(SCRAMBLE);
+  const ref = [...solve(sc, DEFAULT_OPTIONS)].sort((a, b) => a.moves.length - b.moves.length)[0];
+  const startOf = (upTo: number) => {
+    const steps = ref.steps.slice(0, upTo);
+    return {
+      normal: steps.filter((st) => st.side === "normal").flatMap((st) => st.moves),
+      inverse: steps.filter((st) => st.side === "inverse").flatMap((st) => st.moves),
+    };
+  };
+  const expected = ["none", "EO", "DR", "HTR", "solved"];
+  for (let upTo = 0; upTo <= 4; upTo++) {
+    const start = startOf(upTo);
+    assert.equal(startStage(sc, start).stage, expected[upTo], `up to step ${upTo}`);
+    const sols = [...solve(sc, DEFAULT_OPTIONS, undefined, start)];
+    assert.ok(sols.length > 0, `up to step ${upTo}`);
+    const kinds = ["EO", "DR", "HTR", "Finish"].slice(upTo);
+    for (const s of sols) {
+      const rest = s.steps.filter((st) => st.kind !== "Start");
+      assert.deepEqual(rest.map((st) => st.kind), kinds);
+      // the start is kept as is, on its side
+      const n = s.steps.filter((st) => st.side === "normal").flatMap((st) => st.moves);
+      const i = s.steps.filter((st) => st.side === "inverse").flatMap((st) => st.moves);
+      assert.deepEqual(n.slice(0, start.normal.length), start.normal);
+      assert.deepEqual(i.slice(0, start.inverse.length), start.inverse);
+      assert.ok(s.moves.length <= DEFAULT_OPTIONS.maxLength);
+      assert.deepEqual(applyMoves(solved(), `${SCRAMBLE} ${formatMoves(s.moves)}`), solved(), formatMoves(s.moves));
+    }
+    // the reference solution is found again from any of its own steps
+    if (upTo >= 2) assert.ok(sols.some((s) => s.moves.length <= ref.moves.length), `up to step ${upTo}`);
+  }
+});
