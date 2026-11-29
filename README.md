@@ -80,6 +80,10 @@ Then open http://localhost:5173 in your browser.
 
 A guide for people learning the method: the route and typical step lengths, NISS, how to spot bad edges (EO), what DR is and how its cases and triggers work, what HTR is, and how to read a DR case name such as `4a1` or `2c3` (counting bad corners on F/B, telling 4a from 4b, the QT and the UD label), with a table of every case. Every example can be shown as a cube or opened in the trainer. The case table and the 4a/4b rule are checked by tests against the solver's own classification.
 
+### Settings page
+
+- **Theme**: Auto (follows your system's light/dark setting), Light or Dark. Saved in this browser.
+
 ### About page
 
 Who made the trainer, a link to the source code on GitHub, a link to sponsor its development, and credits.

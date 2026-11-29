@@ -4,39 +4,76 @@ import { Lab } from "./Lab.tsx";
 import { DrillPanel } from "./DrillPanel.tsx";
 import { Learn } from "./Learn.tsx";
 import { About, SPONSOR } from "./About.tsx";
+import { Settings } from "./Settings.tsx";
+import { useTheme } from "./theme.ts";
 
-type Page = "trainer" | "drill" | "lab" | "learn" | "about";
-const PAGES: Page[] = ["trainer", "drill", "lab", "learn", "about"];
+type Page = "trainer" | "drill" | "lab" | "learn" | "about" | "settings";
+const MENU: { page: Page; label: string }[] = [
+  { page: "trainer", label: "Trainer" },
+  { page: "drill", label: "DR drill" },
+  { page: "lab", label: "Hyper-parity lab" },
+  { page: "learn", label: "Learn" },
+  { page: "about", label: "About" },
+  { page: "settings", label: "Settings" },
+];
+
+// The page lives in the URL hash (#drill, #learn, …; no hash is the trainer), so menu items
+// are plain links: back/forward, opening in a new tab and sharing a link all work.
+const pageFromHash = (): Page => MENU.find((m) => m.page !== "trainer" && location.hash === `#${m.page}`)?.page ?? "trainer";
+const hrefOf = (p: Page) => (p === "trainer" ? "#" : `#${p}`);
 
 export function App() {
-  const [page, setPage] = useState<Page>(() => PAGES.find((p) => location.hash === `#${p}`) ?? "trainer");
-  useEffect(() => { location.hash = page === "trainer" ? "" : page; }, [page]);
+  const [page, setPage] = useState<Page>(pageFromHash);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useTheme();
+
+  useEffect(() => {
+    const onHash = () => { setPage(pageFromHash()); setMenuOpen(false); window.scrollTo(0, 0); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("hashchange", onHash); window.removeEventListener("keydown", onKey); };
+  }, []);
+
+  function go(p: Page) {
+    location.hash = p === "trainer" ? "" : p;
+    setPage(p);
+    setMenuOpen(false);
+  }
 
   function openInTrainer(scramble: string, solution: string) {
     // the trainer reads these on mount
     localStorage.setItem("fmc-trainer:scramble", scramble);
     localStorage.setItem("fmc-trainer:solution", solution);
-    setPage("trainer");
+    go("trainer");
   }
 
   return (
-    <main>
-      <header>
-        <h1>FMC Trainer</h1>
-        <nav className="toggle">
-          <button className={page === "trainer" ? "on" : ""} onClick={() => setPage("trainer")}>Trainer</button>
-          <button className={page === "drill" ? "on" : ""} onClick={() => setPage("drill")}>DR drill</button>
-          <button className={page === "lab" ? "on" : ""} onClick={() => setPage("lab")}>Hyper-parity lab</button>
-          <button className={page === "learn" ? "on" : ""} onClick={() => setPage("learn")}>Learn</button>
-          <button className={page === "about" ? "on" : ""} onClick={() => setPage("about")}>About</button>
-        </nav>
-        <a className="sponsor" href={SPONSOR} target="_blank" rel="noreferrer" title="Support FMC Trainer on GitHub Sponsors">♥ Sponsor</a>
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <a className="brand" href="#" onClick={() => setMenuOpen(false)}>FMC Trainer</a>
+          <button className="menu-button" aria-expanded={menuOpen} aria-controls="main-menu" aria-label="Menu" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? "✕" : "☰"}
+          </button>
+          <nav id="main-menu" className={`menu ${menuOpen ? "open" : ""}`} aria-label="Main">
+            {MENU.map((m) => (
+              <a key={m.page} href={hrefOf(m.page)} aria-current={page === m.page ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+                {m.label}
+              </a>
+            ))}
+            <a className="sponsor-link" href={SPONSOR} target="_blank" rel="noreferrer" title="Support FMC Trainer on GitHub Sponsors">♥ Sponsor</a>
+          </nav>
+        </div>
       </header>
-      {page === "trainer" ? <Trainer />
-        : page === "drill" ? <DrillPanel onOpen={openInTrainer} />
-        : page === "learn" ? <Learn onOpen={openInTrainer} />
-        : page === "about" ? <About />
-        : <Lab />}
-    </main>
+      <main>
+        {page === "trainer" ? <Trainer />
+          : page === "drill" ? <DrillPanel onOpen={openInTrainer} />
+          : page === "learn" ? <Learn onOpen={openInTrainer} />
+          : page === "about" ? <About />
+          : page === "settings" ? <Settings theme={theme} onTheme={setTheme} />
+          : <Lab />}
+      </main>
+    </>
   );
 }
