@@ -1,6 +1,12 @@
 # fmc-trainer
 
-A local-only trainer for FMC (Fewest Moves) solutions by the EO → DR → HTR route, with NISS, plus a lab for collecting HTR hyper-parity cases. See [DESIGN.md](DESIGN.md) for the full plan and milestones.
+[![Test and deploy](https://github.com/campos20/fmc-trainer/actions/workflows/deploy.yml/badge.svg)](https://github.com/campos20/fmc-trainer/actions/workflows/deploy.yml)
+[![Live site](https://img.shields.io/badge/live-campos20.github.io%2Ffmc--trainer-2f6fdf)](https://campos20.github.io/fmc-trainer/)
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/campos20?label=sponsor&logo=githubsponsors&color=bf3989)](https://github.com/sponsors/campos20)
+
+**Try it: https://campos20.github.io/fmc-trainer/**
+
+A trainer for FMC (Fewest Moves) solutions by the EO → DR → HTR route, with NISS, plus a lab for collecting HTR hyper-parity cases. It runs entirely in the browser, with no backend. See [DESIGN.md](DESIGN.md) for the full plan and milestones.
 
 ## Status
 

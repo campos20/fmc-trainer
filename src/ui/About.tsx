@@ -1,4 +1,5 @@
 const REPO = "https://github.com/campos20/fmc-trainer";
+const SITE = "https://campos20.github.io/fmc-trainer/";
 export const SPONSOR = "https://github.com/sponsors/campos20";
 
 export function About() {
@@ -9,6 +10,11 @@ export function About() {
         FMC Trainer helps you learn and practice Fewest Moves (FMC) solutions with the EO → DR → HTR method,
         with NISS. It shows the bad edges and the DR case of any state, finds many solutions to compare with
         your own, drills DR finding, and collects HTR hyper-parity cases.
+      </p>
+
+      <p>
+        Online at <a href={SITE}>{SITE.replace("https://", "")}</a>, deployed with GitHub Pages from the{" "}
+        <code>main</code> branch.
       </p>
 
       <h3>Developer</h3>
