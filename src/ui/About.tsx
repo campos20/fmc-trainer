@@ -28,6 +28,8 @@ export function About() {
         The project is open source: <a href={REPO} target="_blank" rel="noreferrer">{REPO.replace("https://", "")}</a>.
         Bug reports, ideas and pull requests are welcome on{" "}
         <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">GitHub issues</a>.
+        It is released under the{" "}
+        <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">MIT license</a>.
       </p>
 
       <h3>Fair play</h3>

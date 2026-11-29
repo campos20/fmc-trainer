@@ -2,6 +2,7 @@
 
 [![Test and deploy](https://github.com/campos20/fmc-trainer/actions/workflows/deploy.yml/badge.svg)](https://github.com/campos20/fmc-trainer/actions/workflows/deploy.yml)
 [![Live site](https://img.shields.io/badge/live-campos20.github.io%2Ffmc--trainer-2f6fdf)](https://campos20.github.io/fmc-trainer/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/campos20?label=sponsor&logo=githubsponsors&color=bf3989)](https://github.com/sponsors/campos20)
 
 **Try it: https://campos20.github.io/fmc-trainer/**
@@ -109,3 +110,7 @@ UD 101 U:UB | E: | D:DR
 ## Sponsor
 
 If FMC Trainer helps you, you can support it on [GitHub Sponsors](https://github.com/sponsors/campos20).
+
+## License
+
+[MIT](LICENSE) © 2026 Alexandre Henrique Afonso Campos
