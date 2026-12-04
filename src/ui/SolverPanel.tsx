@@ -199,7 +199,7 @@ export function SolverPanel({ scramble, start, onLoad }: { scramble: string; sta
                   <span className="sol-drlen" title="moves after EO + DR">{eoDrLength(s)}</span>
                   <code className="sol-moves">{s.moves}</code>
                   <span className="sol-tags">
-                    {s.steps.filter((st) => st.kind !== "Start").slice(0, 2).map((st) => st.label.split(" (")[0]).join(" → ")}
+                    {s.steps.filter((st) => st.kind !== "Start").slice(0, 2).map((st) => st.label).join(" → ")}
                     {drStep(s)?.detail && <> · <DRTag st={drStep(s)!} /></>}
                     {s.drCase && <> · DR case <b>{s.drCase.normal.name}</b> / inv <b>{s.drCase.inverse.name}</b></>}
                   </span>
@@ -214,7 +214,7 @@ export function SolverPanel({ scramble, start, onLoad }: { scramble: string; sta
                               const m = st.detail?.text ?? st.moves;
                               return st.side === "inverse" && m ? `(${m})` : m || "—";
                             })()}</code></td>
-                            <td className="sk-label">{st.label}{st.detail && <span className="muted"> · <DRTag st={st} /></span>}</td>
+                            <td className="sk-label">{st.label}{st.case && <> <b>{st.case}</b></>}{st.detail && <span className="muted"> · <DRTag st={st} /></span>}</td>
                             <td className="sk-count">{st.count}/{st.total}</td>
                             <td><button className="link" onClick={() => onLoad(skeletonText(s.steps.slice(0, i + 1)))}>load up to here</button></td>
                           </tr>

@@ -184,7 +184,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
         </ul>
         <p>
           DR comes after an EO, and on another axis: after EO on F/B, you can do DR on U/D or on L/R (the
-          trainer writes <i>DR ud (from EO fb)</i>). From EO on F/B, you use <code>U D R L F2 B2</code> so
+          trainer writes <i>DR ud</i> or <i>DR rl</i>). From EO on F/B, you use <code>U D R L F2 B2</code> so
           you don't break the EO.
         </p>
         <h3>The case: bad corners and bad edges</h3>
