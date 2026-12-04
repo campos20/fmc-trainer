@@ -3,6 +3,8 @@ import { cancel, parseMoves, type AxisName } from "../core/cubie.ts";
 import { describeDR, type DRDetail } from "../core/solver.ts";
 import { hyperParityOf, type HyperParity } from "../core/hyperparity.ts";
 import { invertAlg } from "../core/edges.ts";
+import { caseName, caseNames } from "../core/notation.ts";
+import { useNotation } from "./notation.ts";
 import { parseNiss, skeletonText, stateAlg } from "../core/niss.ts";
 import type { DrillMessage, DrillRequest } from "../worker/protocol.ts";
 import { CubeViewer } from "./CubeViewer.tsx";
@@ -28,6 +30,7 @@ function loadJSON<T>(key: string, fallback: T): T {
 }
 
 export function DrillPanel({ onOpen }: { onOpen: (scramble: string, solution: string) => void }) {
+  const notation = useNotation();
   const [settings, setSettings] = useState<Settings>(() => loadJSON("fmc-trainer:drill-settings", DEFAULTS));
   const [ownScramble, setOwnScramble] = useState("");
   const [drill, setDrill] = useState<Drill | null>(null);
@@ -219,7 +222,7 @@ export function DrillPanel({ onOpen }: { onOpen: (scramble: string, solution: st
                     {a.error ? <span className="error">{a.error}</span>
                       : a.dr ? (
                         <span>
-                          ✓ DR {a.dr.axis} · EO + DR <b>{a.dr.total}</b> moves · case <b>{a.dr.normal.name}</b> / inv <b>{a.dr.inverse.name}</b> (QT {a.dr.normal.qt})
+                          ✓ DR {a.dr.axis} · EO + DR <b>{a.dr.total}</b> moves · case <b>{caseName(a.dr.normal, notation)}</b> / inv <b>{caseName(a.dr.inverse, notation)}</b> (QT {a.dr.normal.qt})
                           {a.dr.detail && (
                             <span className="muted"> · {a.dr.detail.cases.join(" > ")} · {a.dr.detail.text}
                               {a.dr.detail.findable ? <> · {a.dr.detail.family}</> : <> · <i>not in the findable pattern</i></>}
@@ -241,6 +244,7 @@ export function DrillPanel({ onOpen }: { onOpen: (scramble: string, solution: st
                 <h2 className="inline">Findable DRs after this EO</h2>
                 <span className="muted small">{shownDRs.length} shown, sorted by EO + DR moves, then QT. Click a case above to filter.</span>
               </div>
+              <div className="scroll">
               <table className="drills">
                 <thead>
                   <tr><th>EO+DR</th><th>DR: RZP | setup [trigger]</th><th>On</th><th>Cases</th><th>Trigger</th><th>DR case</th><th></th></tr>
@@ -253,17 +257,18 @@ export function DrillPanel({ onOpen }: { onOpen: (scramble: string, solution: st
                       <td className="small">{d.axis} {d.side === "inverse" ? "(inv)" : ""}</td>
                       <td className="small">{d.detail.cases.join(" > ")}</td>
                       <td className="small">{d.detail.family || "—"}</td>
-                      <td className="small">{d.normal && <><b>{d.normal.name}</b> / inv <b>{d.inverse?.name}</b></>}</td>
+                      <td className="small nowrap">{d.normal && <><b>{caseName(d.normal, notation)}</b> / inv <b>{d.inverse && caseName(d.inverse, notation)}</b></>}</td>
                       <td>
                         <button className="link" onClick={() => onOpen(drill.scramble, skeletonText([
-                          { side: drill.eo.side, moves: drill.eo.moves, label: `EO ${drill.eo.axis}`, case: d.detail.cases[0], count: parseMoves(drill.eo.moves).length, total: parseMoves(drill.eo.moves).length },
-                          { side: d.side, moves: d.moves, label: `DR ${d.axis}`, case: d.normal?.name, count: parseMoves(d.moves).length, total: d.total, detail: d.detail },
-                        ]))}>open in trainer</button>
+                          { side: drill.eo.side, moves: drill.eo.moves, label: `EO ${drill.eo.axis}`, case: { mcneill: d.detail.cases[0], kinney: d.detail.cases[0] }, count: parseMoves(drill.eo.moves).length, total: parseMoves(drill.eo.moves).length },
+                          { side: d.side, moves: d.moves, label: `DR ${d.axis}`, case: d.normal && caseNames(d.normal), count: parseMoves(d.moves).length, total: d.total, detail: d.detail },
+                        ], notation))}>open in trainer</button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              </div>
             </section>
           )}
 

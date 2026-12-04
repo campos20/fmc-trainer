@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_OPTIONS, type SolveOptions } from "../core/solver.ts";
 import type { SolutionDTO, SolveMessage, StepDTO } from "../worker/protocol.ts";
+import { caseName } from "../core/notation.ts";
+import { useNotation } from "./notation.ts";
 import { skeletonText } from "../core/niss.ts";
 
 const PAGE = 50;
@@ -22,6 +24,7 @@ function DRTag({ st }: { st: StepDTO }) {
 
 /** `start` is the "solution so far" text (NISS notation); with `fromStart`, every solution begins with it. */
 export function SolverPanel({ scramble, start, onLoad }: { scramble: string; start: string; onLoad: (text: string) => void }) {
+  const notation = useNotation();
   const [opts, setOpts] = useState<SolveOptions>(DEFAULT_OPTIONS);
   const [sortMode, setSortMode] = useState<SortMode>("dr");
   const [maxDrQT, setMaxDrQT] = useState<number | null>(null);
@@ -201,7 +204,7 @@ export function SolverPanel({ scramble, start, onLoad }: { scramble: string; sta
                   <span className="sol-tags">
                     {s.steps.filter((st) => st.kind !== "Start").slice(0, 2).map((st) => st.label).join(" → ")}
                     {drStep(s)?.detail && <> · <DRTag st={drStep(s)!} /></>}
-                    {s.drCase && <> · DR case <b>{s.drCase.normal.name}</b> / inv <b>{s.drCase.inverse.name}</b></>}
+                    {s.drCase && <> · DR case <b>{caseName(s.drCase.normal, notation)}</b> / inv <b>{caseName(s.drCase.inverse, notation)}</b></>}
                   </span>
                 </button>
                 {open === s.id && (
@@ -214,9 +217,9 @@ export function SolverPanel({ scramble, start, onLoad }: { scramble: string; sta
                               const m = st.detail?.text ?? st.moves;
                               return st.side === "inverse" && m ? `(${m})` : m || "—";
                             })()}</code></td>
-                            <td className="sk-label">{st.label}{st.case && <> <b>{st.case}</b></>}{st.detail && <span className="muted"> · <DRTag st={st} /></span>}</td>
+                            <td className="sk-label">{st.label}{st.case && <> <b>{st.case[notation]}</b></>}{st.detail && <span className="muted"> · <DRTag st={st} /></span>}</td>
                             <td className="sk-count">{st.count}/{st.total}</td>
-                            <td><button className="link" onClick={() => onLoad(skeletonText(s.steps.slice(0, i + 1)))}>load up to here</button></td>
+                            <td><button className="link" onClick={() => onLoad(skeletonText(s.steps.slice(0, i + 1), notation))}>load up to here</button></td>
                           </tr>
                         ))}
                       </tbody>

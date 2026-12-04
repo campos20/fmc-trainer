@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { generateRandom, parseLines, toCSV, type LabRecord, type PasteResult } from "../core/lab.ts";
+import { generateRandom, parseLines, toCSV, upgradeRecords, type LabRecord, type PasteResult } from "../core/lab.ts";
+import type { HyperParity } from "../core/hyperparity.ts";
+import { caseName, fbName, udName } from "../core/notation.ts";
+import { useNotation } from "./notation.ts";
 import { caseNotes } from "./CaseCard.tsx";
 
 const STORAGE_KEY = "fmc-trainer:lab";
@@ -13,7 +16,9 @@ function download(name: string, text: string, type: string) {
 }
 
 export function Lab() {
-  const [records, setRecords] = useState<LabRecord[]>(() => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]"));
+  const notation = useNotation();
+  const nameOf = (h: HyperParity) => caseName(h, notation);
+  const [records, setRecords] = useState<LabRecord[]>(() => upgradeRecords(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]")));
   const [paste, setPaste] = useState("");
   const [errors, setErrors] = useState<PasteResult["errors"]>([]);
   const [count, setCount] = useState(500);
@@ -40,22 +45,23 @@ export function Lab() {
 
   const names = useMemo(() => {
     const n = new Set<string>(), i = new Set<string>();
-    for (const r of records) { n.add(r.normal.name); i.add(r.inverse.name); }
-    const sort = (s: Set<string>) => [...s].sort((a, b) => a.slice(2).localeCompare(b.slice(2)) || a.localeCompare(b));
+    for (const r of records) { n.add(nameOf(r.normal)); i.add(nameOf(r.inverse)); }
+    const qtOf = (name: string) => +/(\d)(QT\))?$/.exec(name)![1];
+    const sort = (s: Set<string>) => [...s].sort((a, b) => qtOf(a) - qtOf(b) || a.localeCompare(b));
     return { normal: sort(n), inverse: sort(i) };
-  }, [records]);
+  }, [records, notation]);
 
   const cross = useMemo(() => {
     const m = new Map<string, number>();
     for (const r of records) {
-      const k = `${r.normal.name}|${r.inverse.name}`;
+      const k = `${nameOf(r.normal)}|${nameOf(r.inverse)}`;
       m.set(k, (m.get(k) ?? 0) + 1);
     }
     return m;
-  }, [records]);
+  }, [records, notation]);
 
   const filtered = records.filter(
-    (r) => (!filter.normal || r.normal.name === filter.normal) && (!filter.inverse || r.inverse.name === filter.inverse),
+    (r) => (!filter.normal || nameOf(r.normal) === filter.normal) && (!filter.inverse || nameOf(r.inverse) === filter.inverse),
   );
 
   return (
@@ -120,7 +126,7 @@ export function Lab() {
                         </td>
                       );
                     })}
-                    <td className="tot">{records.filter((r) => r.normal.name === n).length}</td>
+                    <td className="tot">{records.filter((r) => nameOf(r.normal) === n).length}</td>
                   </tr>
                 ))}
               </tbody>
@@ -159,10 +165,10 @@ export function Lab() {
                 {filtered.slice(0, SHOW_ROWS).map((r) => (
                   <tr key={r.id}>
                     <td>{r.id}</td><td>{r.axis}</td>
-                    <td className="nm" title={caseNotes(r.normal).join("; ")}>{r.normal.name}{r.normal.htrUpToRotation ? "*" : ""}</td>
-                    <td>{r.normal.fb}</td><td>{r.normal.ud}</td><td>{r.normal.parity}</td>
-                    <td className="nm" title={caseNotes(r.inverse).join("; ")}>{r.inverse.name}{r.inverse.htrUpToRotation ? "*" : ""}</td>
-                    <td>{r.inverse.fb}</td><td>{r.inverse.ud}</td><td>{r.inverse.parity}</td>
+                    <td className="nm" title={caseNotes(r.normal).join("; ")}>{nameOf(r.normal)}{r.normal.htrUpToRotation ? "*" : ""}</td>
+                    <td>{fbName(r.normal.fb, notation)}</td><td>{udName(r.normal.ud, notation)}</td><td>{r.normal.parity}</td>
+                    <td className="nm" title={caseNotes(r.inverse).join("; ")}>{nameOf(r.inverse)}{r.inverse.htrUpToRotation ? "*" : ""}</td>
+                    <td>{fbName(r.inverse.fb, notation)}</td><td>{udName(r.inverse.ud, notation)}</td><td>{r.inverse.parity}</td>
                     <td className="input"><code>{r.input}</code></td>
                   </tr>
                 ))}

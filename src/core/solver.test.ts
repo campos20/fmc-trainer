@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cancel, formatMoves, fromMoves, invertMoves, isSolved, MOVE_CUBES, multiply, parseMoves, solvedCube } from "./cubie.ts";
 import { DEFAULT_OPTIONS, getTables, solve } from "./solver.ts";
+import { caseNames } from "./notation.ts";
 import { applyMoves, solved } from "./cube.ts";
 
 const SCRAMBLE = "R' U' F R2 B2 L2 B2 U R2 D2 U R2 D' B2 D' L' R B' R' F' R' B U B R' U' F";
@@ -137,9 +138,9 @@ test("EO and DR steps carry the case they leave, on the side of the next step", 
     const r = hyperParityOf(formatMoves([...invertMoves(inverse), ...sc, ...normal])).find((x) => x.axis === axis)!;
     const [eo, dr] = upTo;
     assert.equal(eo.label, `EO ${eo.label.split(" ")[1]}`);
-    assert.equal(eo.case, dr.detail!.cases[0]);
+    assert.equal(eo.case?.mcneill, dr.detail!.cases[0]);
     assert.match(dr.label, /^DR (ud|fb|rl)$/);
-    assert.equal(dr.case, r[htr.side].name);
+    assert.deepEqual(dr.case, caseNames(r[htr.side]));
     assert.equal(htr.label, "HTR");
     if (htr.side === "inverse") inverseSeen = true;
   }
@@ -166,7 +167,7 @@ test("continue from a start: every solution begins with it, from the step it rea
     // a start that reaches EO or DR carries the case, since it has no step of its own for it
     if (upTo === 1 || upTo === 2) {
       const re = upTo === 1 ? /^EO (ud|fb|rl) \de\dc$/ : /^DR (ud|fb|rl) \d[a-d]\d$/;
-      for (const s of sols) assert.match(s.steps.filter((st) => st.kind === "Start").at(-1)!.case!, re);
+      for (const s of sols) assert.match(s.steps.filter((st) => st.kind === "Start").at(-1)!.case!.mcneill, re);
     }
     const kinds = ["EO", "DR", "HTR", "Finish"].slice(upTo);
     for (const s of sols) {

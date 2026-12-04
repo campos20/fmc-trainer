@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { CubeViewer } from "./CubeViewer.tsx";
-import { CASES, DR_CORNER_STATES, SPOTS, type Spot } from "../core/cases.ts";
+import { useNotation } from "./notation.ts";
+import { CASES, DR_CORNER_STATES, KINNEY_CASES, SPOTS, type Spot } from "../core/cases.ts";
 
 type Open = (scramble: string, solution: string) => void;
 
@@ -11,6 +12,7 @@ const SECTIONS = [
   ["dr", "DR: domino reduction"],
   ["htr", "HTR: half-turn reduction"],
   ["cases", "Reading a DR case: 4a1, 2c3…"],
+  ["notation", "The other notation: S OF 1, B OB…"],
   ["finish", "The finish"],
   ["more", "Further reading"],
 ] as const;
@@ -73,6 +75,7 @@ function Pattern({ f, b, label }: { f: Spot[]; b: Spot[]; label: string }) {
 
 export function Learn({ onOpen }: { onOpen: Open }) {
   const [viz, setViz] = useState<Viz>("3D");
+  const kinney = useNotation() === "kinney";
   return (
     <VizContext.Provider value={{ viz, setViz }}>
       <section className="card learn">
@@ -242,18 +245,20 @@ export function Learn({ onOpen }: { onOpen: Open }) {
         <p>
           In HTR, every face shows only <b>its own color and the opposite color</b>. That is necessary, but
           not enough for corners. A state can look like that and still need quarter turns. This is a
-          <b> fake HTR</b> (cases <code>0c3</code> and <code>0c4</code> below). The hard part of HTR is the
+          <b> fake HTR</b> ({kinney ? <>cases <code>S S (3QT)</code> and <code>B S</code></> : <>cases <code>0c3</code> and <code>0c4</code></>} below). The hard part of HTR is the
           corners, and that is what the hyper-parity case describes: how many quarter turns the corners
           still need.
         </p>
-        <Try alg="U R2 U2 F2 U R2 U2 F2 U" caption="a fake HTR (0c3): two colors per face, yet 3 quarter turns away" onOpen={onOpen} />
+        <Try alg="U R2 U2 F2 U R2 U2 F2 U" caption={`a fake HTR (${kinney ? "S S (3QT)" : "0c3"}): two colors per face, yet 3 quarter turns away`} onOpen={onOpen} />
         <p className="muted small">Optimal HTR from DR is 8.8 moves on average and at most 13.</p>
       </Section>
 
       <Section id="cases" title="6. Reading a DR case: 4a1, 2c3…">
         <p>
-          The names come from Rodney Kinney's <i>Hyper-Parity</i> (2020). A name like <b>4a1</b> has two
-          parts:
+          There are two notations for DR cases. This section explains Jayden McNeill's (ottozing), which
+          Rodney Kinney's <i>Hyper-Parity</i> (2020) uses today. Section 7 explains the one from Kinney's
+          first version, and how to go from one to the other. The trainer shows the one you choose
+          in <a href="#settings">Settings</a>. A name like <b>4a1</b> has two parts:
         </p>
         <ul>
           <li><b>4a</b>, the FB label: which corners show a wrong color on the F and B faces;</li>
@@ -339,13 +344,100 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           <li><b>0c3</b> and <b>0c4</b> are fake HTRs.</li>
         </ul>
         <p>
-          In the trainer's solutions, each HTR step is named after the case it solves, on the side it is
-          done on: <i>HTR 4a1</i>. The <b>Hyper-parity lab</b> lets you collect many DR states and compare
+          In the trainer's solutions, each DR step is followed by its case, on the side the HTR is done
+          on: <i>{kinney ? "DR ud S OF 1 (1QT)" : "DR ud 4a1"}</i>. The <b>Hyper-parity lab</b> lets you collect many DR states and compare
           their normal and inverse cases.
         </p>
       </Section>
 
-      <Section id="finish" title="7. The finish">
+      <Section id="notation" title="7. The other notation: S OF 1, B OB…">
+        <p>
+          Rodney Kinney's first version of hyper-parity names a case by its place in the 4×4 grid: the
+          <b> UD</b> state first, then the <b>FB</b> state, and a number when that place holds several
+          cases. The trainer adds the quarter turns: <b>B B 1 (2QT)</b>. The labels are the same four on
+          each axis, renamed:
+        </p>
+        <table className="learn-table">
+          <thead><tr><th>FB (across)</th><th>Meaning</th><th>Section 6</th></tr></thead>
+          <tbody>
+            <tr><td><b>S</b></td><td>Solved: no bad sticker on F and B</td><td>0c</td></tr>
+            <tr><td><b>OF</b></td><td>One Face</td><td>4a</td></tr>
+            <tr><td><b>B</b></td><td>Bars</td><td>4b</td></tr>
+            <tr><td><b>OB</b></td><td>One Bar: only 2 bad corners (or 2 good ones)</td><td>2c</td></tr>
+          </tbody>
+        </table>
+        <table className="learn-table">
+          <thead><tr><th>UD (down)</th><th>Meaning</th><th>Section 6</th></tr></thead>
+          <tbody>
+            <tr><td><b>SL</b></td><td>Slashes</td><td>4d</td></tr>
+            <tr><td><b>S</b></td><td>Solved, or solvable with half turns</td><td>4a</td></tr>
+            <tr><td><b>B</b></td><td>Bars</td><td>4b</td></tr>
+            <tr><td><b>BS</b></td><td>Bar/Slash</td><td>4c</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Reading the UD state</h3>
+        <p>
+          Use half turns until two D-colored corners are on U and two on D (often they already are). Look
+          at both faces from above, D seen through the cube:
+        </p>
+        <ul>
+          <li><b>SL</b>: a diagonal on each face, and they cross;</li>
+          <li><b>S</b>: the same diagonal on both faces, or two parallel bars;</li>
+          <li><b>B</b>: two perpendicular bars;</li>
+          <li><b>BS</b>: a bar on one face, a diagonal on the other.</li>
+        </ul>
+
+        <h3>The number: 1, 2 or 3</h3>
+        <p>
+          Three places hold several cases. Take the <b>bad corners</b> of section 6 (the 2 odd ones out
+          if there are 6), and look at their U/D colors:
+        </p>
+        <ul>
+          <li><b>S OF 1</b>: the 4 bad corners have the same U/D color. <b>S OF 2</b>: two of each.</li>
+          <li><b>B B 2</b>: the 4 bad corners have the same U/D color. Otherwise it is 1 or 3: use half turns until two bad corners are on U and two on D. <b>B B 1</b>: the D-colored corners are 2 and 2 as well. <b>B B 3</b>: they are 3 and 1.</li>
+          <li><b>BS OB 1</b>: half turns can put one bad corner on U and one on D, with the D-colored corners 2 and 2. <b>BS OB 2</b>: whenever the bad corners are one and one, the D-colored corners are 3 and 1.</li>
+        </ul>
+
+        <h3>From one notation to the other</h3>
+        <p>
+          The FB part is always the same label, renamed. The rest is not a renaming: one notation says the
+          UD state and the number, the other says the QT.
+        </p>
+        <ul>
+          <li><b>S OF 1 → 4a1</b>: rename the FB part, then add the QT. If you don't know it, use the parity of the corner permutation: each case has one QT when it is even and one when it is odd (the table). <i>B B 1</i> is <i>4b2</i> when even and <i>4b3</i> when odd.</li>
+          <li><b>4a1 → S OF 1</b>: rename the FB part, then read the UD state and, if needed, the number. <i>4b2</i> can be <i>B B 1</i>, <i>S B</i> or <i>BS B</i>.</li>
+        </ul>
+        <table className="learn-table">
+          <thead><tr><th>Case</th><th>Even parity</th><th>Odd parity</th><th>Share</th></tr></thead>
+          <tbody>
+            {KINNEY_CASES.map((c) => (
+              <tr key={c.name}>
+                <td className="nowrap"><b>{c.name}</b></td>
+                <td>{c.even.join(", ")}</td>
+                <td>{c.odd.join(", ")}</td>
+                <td className="num">{(100 * c.count / DR_CORNER_STATES).toFixed(1)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <table className="learn-table">
+          <thead><tr><th>Section 6</th><th>Can be</th></tr></thead>
+          <tbody>
+            {CASES.map((c) => (
+              <tr key={c.name}>
+                <td><b>{c.name}</b></td>
+                <td>{KINNEY_CASES.filter((k) => [...k.even, ...k.odd].includes(c.name)).map((k) => k.name).join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h3>An example of each</h3>
+        {KINNEY_CASES.map((c) => <Try key={c.name} alg={c.example} caption={c.name} onOpen={onOpen} />)}
+      </Section>
+
+      <Section id="finish" title="8. The finish">
         <p>
           After HTR, only half turns are needed. The finish is 10.1 moves on average from a random HTR
           state, and at most 15. Since it is the same length on the normal and inverse side, the trainer
@@ -354,9 +446,10 @@ export function Learn({ onOpen }: { onOpen: Open }) {
         </p>
       </Section>
 
-      <Section id="more" title="8. Further reading">
+      <Section id="more" title="9. Further reading">
         <ul>
-          <li>Rodney Kinney, <i>Hyper-Parity</i> (2020): the source of the DR case names and the maze of cases.</li>
+          <li>Rodney Kinney, <i>Hyper-Parity</i> (2020): the maze of cases, and the original notation (S OF 1, B OB…).</li>
+          <li><a href="https://www.speedsolving.com/members/ottozing.13768/" target="_blank" rel="noreferrer">Jayden McNeill (ottozing)</a>: the 4a1, 2c3… notation.</li>
           <li>The <b>About</b> page has a link to this project's source code.</li>
         </ul>
       </Section>

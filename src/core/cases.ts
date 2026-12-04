@@ -67,3 +67,43 @@ export function fourCornerLabel(f: Spot[], b: Spot[]): "4a" | "4b" | "other" {
   const beside = (gap[0] === lone[0]) !== (gap[1] === lone[1]); // shares exactly one of row / column
   return beside ? "4b" : "other";
 }
+
+/** Every case in Kinney's notation, in the order of the maze (UD down, FB across). Even and odd have the same UD and FB patterns. */
+export interface KinneyCase {
+  /** without the QT, e.g. "B B 1" */
+  name: string;
+  /** number of the 40 320 DR corner permutations */
+  count: number;
+  /** McNeill's name by parity of the corner permutation; "0c2*" is HTR up to a y rotation */
+  even: string[];
+  odd: string[];
+  example: string;
+}
+
+export const KINNEY_CASES: KinneyCase[] = [
+  { name: "SL OF", count: 384, even: ["4a2"], odd: ["4a1"], example: "R2 U2 F2 U" },
+  { name: "SL B", count: 768, even: ["4b4"], odd: ["4b3"], example: "R2 U R2 U2 F2 U' R2 U" },
+  { name: "S S", count: 384, even: ["0c0", "0c2*"], odd: ["0c3"], example: "U R2 U2 F2 U R2 U2 F2 U" },
+  { name: "S OF 1", count: 384, even: ["4a2"], odd: ["4a1"], example: "U" },
+  { name: "S OF 2", count: 1536, even: ["4a2"], odd: ["4a3"], example: "R2 U R2 U2 F2 U" },
+  { name: "S B", count: 1536, even: ["4b2"], odd: ["4b3"], example: "R2 U2 F2 U R2 U" },
+  { name: "S OB", count: 3072, even: ["2c4"], odd: ["2c5"], example: "R2 U R2 U' R2 U R2 U" },
+  { name: "B S", count: 768, even: ["0c4"], odd: ["0c3"], example: "R2 U R2 U2 F2 U R2 U2 F2 U" },
+  { name: "B OF", count: 1536, even: ["4a4"], odd: ["4a1"], example: "R2 U" },
+  { name: "B B 1", count: 1536, even: ["4b2"], odd: ["4b3"], example: "U R2 U" },
+  { name: "B B 2", count: 768, even: ["4b4"], odd: ["4b3"], example: "R2 U R2 U2 F2 U R2 U" },
+  { name: "B B 3", count: 3072, even: ["4b4"], odd: ["4b5"], example: "R2 U R2 U R2 U2 F2 U' R2 U" },
+  { name: "B OB", count: 6144, even: ["2c4"], odd: ["2c3"], example: "R2 U R2 U' R2 U" },
+  { name: "BS OF", count: 3072, even: ["4a4"], odd: ["4a3"], example: "R2 U R2 U R2 U2 F2 U" },
+  { name: "BS B", count: 6144, even: ["4b2"], odd: ["4b5"], example: "R2 U R2 U" },
+  { name: "BS OB 1", count: 6144, even: ["2c4"], odd: ["2c3"], example: "U R2 U R2 U" },
+  { name: "BS OB 2", count: 3072, even: ["2c4"], odd: ["2c5"], example: "R2 U R2 U R2 U' F2 U" },
+];
+
+/** The UD rule on the Learn page, when two D-colored corners are on U and two on D (both seen from above). */
+export function udPatternName(u: Spot[], d: Spot[]): "S" | "SL" | "B" | "BS" {
+  const bar = (s: Spot[]) => s[0][0] === s[1][0] || s[0][1] === s[1][1];
+  if (bar(u) !== bar(d)) return "BS";
+  if (!bar(u)) return u.every((x) => d.includes(x)) ? "S" : "SL"; // same diagonal, or crossed
+  return (u[0][0] === u[1][0]) === (d[0][0] === d[1][0]) ? "S" : "B"; // parallel bars, or perpendicular
+}

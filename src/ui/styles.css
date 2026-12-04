@@ -310,3 +310,4 @@ table.cases-table td.num { white-space: nowrap; }
   table.cases-table th:last-child { display: table-cell; }
   table.cases-table td:last-child { padding-bottom: 4px; }
 }
+td.nowrap { white-space: nowrap; }

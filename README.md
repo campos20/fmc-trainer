@@ -78,11 +78,12 @@ Then open http://localhost:5173 in your browser.
 
 ### Learn page
 
-A guide for people learning the method: the route and typical step lengths, NISS, how to spot bad edges (EO), what DR is and how its cases and triggers work, what HTR is, and how to read a DR case name such as `4a1` or `2c3` (counting bad corners on F/B, telling 4a from 4b, the QT and the UD label), with a table of every case. Every example can be shown as a cube or opened in the trainer. The case table and the 4a/4b rule are checked by tests against the solver's own classification.
+A guide for people learning the method: the route and typical step lengths, NISS, how to spot bad edges (EO), what DR is and how its cases and triggers work, what HTR is, and how to read a DR case name such as `4a1` or `2c3` (counting bad corners on F/B, telling 4a from 4b, the QT and the UD label), with a table of every case. It also explains Kinney's original notation and how to convert between the two. Every example can be shown as a cube or opened in the trainer. The case tables and the recognition rules are checked by tests against the solver's own classification.
 
 ### Settings page
 
 - **Theme**: Auto (follows your system's light/dark setting), Light or Dark. Saved in this browser.
+- **DR case notation**: `4b2` (Jayden McNeill, ottozing; the default) or `B B 1 (2QT)` (Rodney Kinney's first version). Saved in this browser and used on every page. CSV and JSON exports keep the `4b2` names whatever the setting; the CSV also has Kinney's names in its last two columns.
 
 ### About page
 

@@ -2,6 +2,7 @@
 // normal and inverse side, for looking for patterns.
 
 import { hyperParityOf, type HyperParity } from "./hyperparity.ts";
+import { kinneyCase } from "./notation.ts";
 import { parseNiss, stateAlg } from "./niss.ts";
 import type { DRAxis } from "./cube.ts";
 
@@ -44,6 +45,16 @@ export function generateRandom(count: number, startId = 1): LabRecord[] {
 
 const pick = (r: { normal: HyperParity; inverse: HyperParity }) => ({ normal: r.normal, inverse: r.inverse });
 
+/** Records saved before subcases existed: classify them again from their moves. */
+export function upgradeRecords(records: LabRecord[]): LabRecord[] {
+  const old = (h: HyperParity) => h.sub === undefined && ["4a4a", "4b4b", "4c2c"].includes(h.ud + h.fb);
+  return records.map((r) => {
+    if (!old(r.normal) && !old(r.inverse)) return r;
+    const now = hyperParityOf(r.alg).find((x) => x.axis === r.axis);
+    return now ? { ...r, ...pick(now) } : r;
+  });
+}
+
 export interface PasteResult { records: LabRecord[]; errors: { line: number; text: string; error: string }[] }
 
 /**
@@ -73,7 +84,7 @@ export function parseLines(text: string, startId = 1): PasteResult {
 export function toCSV(records: LabRecord[]): string {
   const cols = ["id", "source", "axis", "input", "alg"];
   const side = ["name", "fb", "ud", "parity", "qt", "htrUpToRotation", "dCorners", "fbBadCorners"] as const;
-  const header = [...cols, ...side.map((c) => `normal_${c}`), ...side.map((c) => `inverse_${c}`)];
+  const header = [...cols, ...side.map((c) => `normal_${c}`), ...side.map((c) => `inverse_${c}`), "normal_kinney", "inverse_kinney"];
   const esc = (v: unknown) => {
     const s = Array.isArray(v) ? v.join(" ") : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -82,6 +93,7 @@ export function toCSV(records: LabRecord[]): string {
     r.id, r.source, r.axis, r.input, r.alg,
     ...side.map((c) => r.normal[c]),
     ...side.map((c) => r.inverse[c]),
+    kinneyCase(r.normal), kinneyCase(r.inverse),
   ].map(esc).join(","));
   return [header.join(","), ...rows].join("\n");
 }

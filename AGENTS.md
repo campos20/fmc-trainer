@@ -33,8 +33,15 @@ The UI has a light and a dark theme. It follows the system setting by default; t
 - `index.html` sets `data-theme` before the first paint, so the page never flashes the wrong theme. Keep that script small and free of imports.
 - Check UI changes in both themes.
 
+## UI: DR case notation
+
+DR cases can be shown in two notations (`src/core/notation.ts`): McNeill's (`4b2`) or Kinney's (`B B 1 (2QT)`). The Settings page switches it; `useNotation()` reads the choice.
+
+- Never show `h.name`, `h.fb` or `h.ud` directly: use `caseName`, `fbName` and `udName` with the notation. `h.name` is only for code.
+- The solver writes both names (`CaseNames`), and the UI picks one, so a switch applies without searching again.
+
 ## Conventions
 
 - Commit and push straight to `main`; there are no feature branches. Each push to `main` runs the tests and deploys to GitHub Pages (`.github/workflows/deploy.yml`).
-- The Learn page states facts about the cube (case tables, the 4a/4b rule). They live in `src/core/cases.ts` and are checked against the solver by `src/core/cases.test.ts`. Keep them checked when you change them.
+- The Learn page states facts about the cube (case tables, the 4a/4b rule, the notation rules). They live in `src/core/cases.ts` and are checked against the solver by `src/core/cases.test.ts` and `src/core/notation.test.ts`. Keep them checked when you change them.
 - Everything runs in the browser. There is no backend.
