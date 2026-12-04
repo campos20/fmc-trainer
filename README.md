@@ -83,7 +83,7 @@ A guide for people learning the method: the route and typical step lengths, NISS
 ### Settings page
 
 - **Theme**: Auto (follows your system's light/dark setting), Light or Dark. Saved in this browser.
-- **DR case notation**: `4b2` (Jayden McNeill, ottozing; the default) or `B B 1 (2QT)` (Rodney Kinney's first version). Saved in this browser and used on every page. CSV and JSON exports keep the `4b2` names whatever the setting; the CSV also has Kinney's names in its last two columns.
+- **DR case notation**: `4b2` (Jayden McNeill, ottozing; the default) or `B/B 1 (2QT)` (Rodney Kinney's first version, e.g. *Bars/Bars*, *Solved/One Face*, abbreviated to initials). Saved in this browser and used on every page. CSV and JSON exports keep the `4b2` names whatever the setting; the CSV also has the abbreviated Kinney names in its last two columns.
 
 ### About page
 

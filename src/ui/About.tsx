@@ -54,7 +54,7 @@ export function About() {
 
       <h3>Credits</h3>
       <ul>
-        <li>Rodney Kinney, <i>Hyper-Parity</i> (2020), for the classification of DR cases and the original notation (S OF 1, B OB…).</li>
+        <li>Rodney Kinney, <i>Hyper-Parity</i> (2020), for the classification of DR cases and the original notation (Solved/One Face, Bars/One Bar…).</li>
         <li><a href="https://www.speedsolving.com/members/ottozing.13768/" target="_blank" rel="noreferrer">Jayden McNeill (ottozing)</a>, for the 4a1, 2c3… notation.</li>
         <li><a href="https://js.cubing.net/cubing/" target="_blank" rel="noreferrer">cubing.js</a>, for random-state scrambles and the cube viewer.</li>
       </ul>

@@ -35,7 +35,7 @@ The UI has a light and a dark theme. It follows the system setting by default; t
 
 ## UI: DR case notation
 
-DR cases can be shown in two notations (`src/core/notation.ts`): McNeill's (`4b2`) or Kinney's (`B B 1 (2QT)`). The Settings page switches it; `useNotation()` reads the choice.
+DR cases can be shown in two notations (`src/core/notation.ts`): McNeill's (`4b2`) or Kinney's, abbreviated (`B/B 1 (2QT)`; Kinney writes the words out: Bars/Bars). The Settings page switches it; `useNotation()` reads the choice.
 
 - Never show `h.name`, `h.fb` or `h.ud` directly: use `caseName`, `fbName` and `udName` with the notation. `h.name` is only for code.
 - The solver writes both names (`CaseNames`), and the UI picks one, so a switch applies without searching again.

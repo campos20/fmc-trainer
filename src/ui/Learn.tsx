@@ -12,7 +12,7 @@ const SECTIONS = [
   ["dr", "DR: domino reduction"],
   ["htr", "HTR: half-turn reduction"],
   ["cases", "Reading a DR case: 4a1, 2c3…"],
-  ["notation", "The other notation: S OF 1, B OB…"],
+  ["notation", "The other notation: S/OF 1, B/OB…"],
   ["finish", "The finish"],
   ["more", "Further reading"],
 ] as const;
@@ -245,11 +245,11 @@ export function Learn({ onOpen }: { onOpen: Open }) {
         <p>
           In HTR, every face shows only <b>its own color and the opposite color</b>. That is necessary, but
           not enough for corners. A state can look like that and still need quarter turns. This is a
-          <b> fake HTR</b> ({kinney ? <>cases <code>S S (3QT)</code> and <code>B S</code></> : <>cases <code>0c3</code> and <code>0c4</code></>} below). The hard part of HTR is the
+          <b> fake HTR</b> ({kinney ? <>cases <code>S/S (3QT)</code> and <code>B/S</code></> : <>cases <code>0c3</code> and <code>0c4</code></>} below). The hard part of HTR is the
           corners, and that is what the hyper-parity case describes: how many quarter turns the corners
           still need.
         </p>
-        <Try alg="U R2 U2 F2 U R2 U2 F2 U" caption={`a fake HTR (${kinney ? "S S (3QT)" : "0c3"}): two colors per face, yet 3 quarter turns away`} onOpen={onOpen} />
+        <Try alg="U R2 U2 F2 U R2 U2 F2 U" caption={`a fake HTR (${kinney ? "S/S (3QT)" : "0c3"}): two colors per face, yet 3 quarter turns away`} onOpen={onOpen} />
         <p className="muted small">Optimal HTR from DR is 8.8 moves on average and at most 13.</p>
       </Section>
 
@@ -345,16 +345,18 @@ export function Learn({ onOpen }: { onOpen: Open }) {
         </ul>
         <p>
           In the trainer's solutions, each DR step is followed by its case, on the side the HTR is done
-          on: <i>{kinney ? "DR ud S OF 1 (1QT)" : "DR ud 4a1"}</i>. The <b>Hyper-parity lab</b> lets you collect many DR states and compare
+          on: <i>{kinney ? "DR ud S/OF 1 (1QT)" : "DR ud 4a1"}</i>. The <b>Hyper-parity lab</b> lets you collect many DR states and compare
           their normal and inverse cases.
         </p>
       </Section>
 
-      <Section id="notation" title="7. The other notation: S OF 1, B OB…">
+      <Section id="notation" title="7. The other notation: S/OF 1, B/OB…">
         <p>
           Rodney Kinney's first version of hyper-parity names a case by its place in the 4×4 grid: the
-          <b> UD</b> state first, then the <b>FB</b> state, and a number when that place holds several
-          cases. The trainer adds the quarter turns: <b>B B 1 (2QT)</b>. The labels are the same four on
+          <b> UD</b> state first, then the <b>FB</b> state, as in <b>Solved/One Face (1QT)</b>. Some
+          places hold several cases, told apart by a number. The trainer shortens the words to their
+          initials, so there is less to write: <b>S/OF 1 (1QT)</b>. This is shorthand for Kinney's
+          notation. The labels are the same four on
           each axis, renamed:
         </p>
         <table className="learn-table">
@@ -370,7 +372,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           <thead><tr><th>UD (down)</th><th>Meaning</th><th>Section 6</th></tr></thead>
           <tbody>
             <tr><td><b>SL</b></td><td>Slashes</td><td>4d</td></tr>
-            <tr><td><b>S</b></td><td>Solved, or solvable with half turns</td><td>4a</td></tr>
+            <tr><td><b>S</b></td><td>Solved: half turns alone can solve it</td><td>4a</td></tr>
             <tr><td><b>B</b></td><td>Bars</td><td>4b</td></tr>
             <tr><td><b>BS</b></td><td>Bar/Slash</td><td>4c</td></tr>
           </tbody>
@@ -394,9 +396,9 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           if there are 6), and look at their U/D colors:
         </p>
         <ul>
-          <li><b>S OF 1</b>: the 4 bad corners have the same U/D color. <b>S OF 2</b>: two of each.</li>
-          <li><b>B B 2</b>: the 4 bad corners have the same U/D color. Otherwise it is 1 or 3: use half turns until two bad corners are on U and two on D. <b>B B 1</b>: the D-colored corners are 2 and 2 as well. <b>B B 3</b>: they are 3 and 1.</li>
-          <li><b>BS OB 1</b>: half turns can put one bad corner on U and one on D, with the D-colored corners 2 and 2. <b>BS OB 2</b>: whenever the bad corners are one and one, the D-colored corners are 3 and 1.</li>
+          <li><b>S/OF 1</b>: the 4 bad corners have the same U/D color. <b>S/OF 2</b>: two of each.</li>
+          <li><b>B/B 2</b>: the 4 bad corners have the same U/D color. Otherwise it is 1 or 3: use half turns until two bad corners are on U and two on D. <b>B/B 1</b>: the D-colored corners are 2 and 2 as well. <b>B/B 3</b>: they are 3 and 1.</li>
+          <li><b>BS/OB 1</b>: half turns can put one bad corner on U and one on D, with the D-colored corners 2 and 2. <b>BS/OB 2</b>: whenever the bad corners are one and one, the D-colored corners are 3 and 1.</li>
         </ul>
 
         <h3>From one notation to the other</h3>
@@ -405,8 +407,8 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           UD state and the number, the other says the QT.
         </p>
         <ul>
-          <li><b>S OF 1 → 4a1</b>: rename the FB part, then add the QT. If you don't know it, use the parity of the corner permutation: each case has one QT when it is even and one when it is odd (the table). <i>B B 1</i> is <i>4b2</i> when even and <i>4b3</i> when odd.</li>
-          <li><b>4a1 → S OF 1</b>: rename the FB part, then read the UD state and, if needed, the number. <i>4b2</i> can be <i>B B 1</i>, <i>S B</i> or <i>BS B</i>.</li>
+          <li><b>S/OF 1 → 4a1</b>: rename the FB part, then add the QT. If you don't know it, use the parity of the corner permutation: each case has one QT when it is even and one when it is odd (the table). <i>B/B 1</i> is <i>4b2</i> when even and <i>4b3</i> when odd.</li>
+          <li><b>4a1 → S/OF 1</b>: rename the FB part, then read the UD state and, if needed, the number. <i>4b2</i> can be <i>B/B 1</i>, <i>S/B</i> or <i>BS/B</i>.</li>
         </ul>
         <table className="learn-table">
           <thead><tr><th>Case</th><th>Even parity</th><th>Odd parity</th><th>Share</th></tr></thead>
@@ -448,7 +450,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
 
       <Section id="more" title="9. Further reading">
         <ul>
-          <li>Rodney Kinney, <i>Hyper-Parity</i> (2020): the maze of cases, and the original notation (S OF 1, B OB…).</li>
+          <li>Rodney Kinney, <i>Hyper-Parity</i> (2020): the maze of cases, and the original notation (Solved/One Face, Bars/One Bar…).</li>
           <li><a href="https://www.speedsolving.com/members/ottozing.13768/" target="_blank" rel="noreferrer">Jayden McNeill (ottozing)</a>: the 4a1, 2c3… notation.</li>
           <li>The <b>About</b> page has a link to this project's source code.</li>
         </ul>

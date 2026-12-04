@@ -9,7 +9,7 @@ const THEMES: { value: ThemeChoice; label: string; hint: string }[] = [
 
 const NOTATION_CHOICES: { value: Notation; label: string; hint: string }[] = [
   { value: "mcneill", label: "4b2", hint: "Jayden McNeill (ottozing)" },
-  { value: "kinney", label: "B B 1 (2QT)", hint: "Rodney Kinney's first version" },
+  { value: "kinney", label: "B/B 1 (2QT)", hint: "Rodney Kinney's first version (Bars/Bars), abbreviated" },
 ];
 
 export function Settings({ theme, onTheme, notation, onNotation }: {

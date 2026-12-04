@@ -57,30 +57,30 @@ const badOf = (h: HyperParity) => (h.fbBadCorners.length > 4 ? CORNERS.filter((c
 const onU = (cs: readonly string[]) => cs.filter((c) => c[0] === "U").length;
 
 test("learn page: the 1/2/3 rules", () => {
-  const telling = new Set<string>(); // half-turn classes of BS OB 1 and BB 3 where the rule shows
+  const telling = new Set<string>(); // half-turn classes of BS/OB 1 and B/B 3 where the rule shows
   for (const { h } of ALL) {
     if (!h.sub) continue;
     const bad = badOf(h);
     const d = bad.filter((c) => h.dCorners.includes(c)).length;
     const name = kinneyCase(h);
-    if (name.startsWith("S OF")) assert.equal(h.sub === 1, d === 0 || d === 4);
-    if (name.startsWith("B B")) {
+    if (name.startsWith("S/OF")) assert.equal(h.sub === 1, d === 0 || d === 4);
+    if (name.startsWith("B/B")) {
       assert.equal(h.sub === 2, d === 0 || d === 4);
       // bad corners two on U and two on D: 1 has the D stickers 2-2 too, 3 has them 3-1
       if (onU(bad) === 2 && h.sub === 1) assert.equal(onU(h.dCorners), 2);
       if (onU(bad) === 2 && h.sub === 3) assert.notEqual(onU(h.dCorners), 2);
     }
-    if (name.startsWith("BS OB") && onU(bad) === 1 && onU(h.dCorners) === 2) { assert.equal(h.sub, 1); telling.add(name); }
+    if (name.startsWith("BS/OB") && onU(bad) === 1 && onU(h.dCorners) === 2) { assert.equal(h.sub, 1); telling.add(name); }
   }
-  assert.ok(telling.has("BS OB 1"));
+  assert.ok(telling.has("BS/OB 1"));
 });
 
 test("learn page: half turns alone always reach the pattern the rules need", () => {
   const good = ({ h }: { h: HyperParity }) => {
     const bad = badOf(h), name = kinneyCase(h);
-    if (name.startsWith("B B")) return onU(bad) === 2;
-    if (name === "BS OB 1") return onU(bad) === 1 && onU(h.dCorners) === 2;
-    return name.startsWith("BS OB") ? onU(bad) === 1 : true;
+    if (name.startsWith("B/B")) return onU(bad) === 2;
+    if (name === "BS/OB 1") return onU(bad) === 1 && onU(h.dCorners) === 2;
+    return name.startsWith("BS/OB") ? onU(bad) === 1 : true;
   };
   const uGood = ({ h }: { h: HyperParity }) => onU(h.dCorners) === 2;
   for (const ok of [good, uGood]) {
@@ -117,5 +117,5 @@ test("lab: records saved without a subcase get one", () => {
   const [r] = hyperParityOf(alg);
   const strip = (h: HyperParity) => { const c = { ...h }; delete c.sub; return c; };
   const rec: LabRecord = { id: 1, source: "pasted", input: alg, alg, axis: r.axis, normal: strip(r.normal), inverse: strip(r.inverse) };
-  assert.equal(kinneyCase(upgradeRecords([rec])[0].normal), "B B 1");
+  assert.equal(kinneyCase(upgradeRecords([rec])[0].normal), "B/B 1");
 });
