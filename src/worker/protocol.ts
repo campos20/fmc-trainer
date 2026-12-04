@@ -12,6 +12,8 @@ export interface SolveRequest {
 export interface StepDTO {
   kind: "Start" | "EO" | "DR" | "HTR" | "Finish";
   label: string;
+  /** the case this step leaves: EO → "6e7c", DR → "4b2" */
+  case?: string;
   side: "normal" | "inverse";
   moves: string;
   count: number;

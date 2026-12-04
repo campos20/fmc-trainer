@@ -416,6 +416,8 @@ export type Side = "normal" | "inverse";
 export interface StepRecord {
   kind: "Start" | "EO" | "DR" | "HTR" | "Finish";
   label: string;
+  /** the case this step leaves: EO → "6e7c", DR → "4b2" (on the side of the next step) */
+  case?: string;
   side: Side;
   moves: number[];
   detail?: DRDetail;
@@ -438,6 +440,13 @@ function drCaseOf(scramble: number[], p: Partial, axis: AxisName): DRCase | unde
   const state = [...invertMoves(p.inverse), ...scramble, ...p.normal].map(moveNameOf).join(" ");
   const r = hyperParityOf(state).find((x) => x.axis === HP_AXIS[axis]);
   return r && { normal: r.normal, inverse: r.inverse };
+}
+
+/** `p` with the case its last step leaves. A start has no EO or DR step of its own, so there the case names the stage too. */
+function withCase(p: Partial, stage: string, name: string | undefined): Partial {
+  const last = p.steps.at(-1);
+  if (!last || !name) return p;
+  return { ...p, steps: [...p.steps.slice(0, -1), { ...last, case: last.kind === "Start" ? `${stage} ${name}` : name }] };
 }
 
 export interface SolveOptions {
@@ -565,9 +574,9 @@ export function* solve(scramble: number[], opts: SolveOptions = DEFAULT_OPTIONS,
       const hBudget = opts.htr.maxTotal - partialLength(drP);
       if (hBudget < 0) continue;
       for (const htrSol of runStep(T.htr, scramble, drP, htrSide, htrRot, opts.htr.slack, hBudget, opts.htr.perSide)) {
-        // name the HTR step after the case it solves, on the side it is done on: "HTR 4a1"
-        const htrCase = drCase?.[htrSide].name;
-        const htrP = extend(drP, { kind: "HTR", label: htrCase ? `HTR ${htrCase}` : "HTR", side: htrSide, moves: htrSol });
+        // the DR is named after its case on the side the HTR is done on, e.g. "4a1"
+        const named = withCase(drP, `DR ${drAxis}`, drCase?.[htrSide].name);
+        const htrP = extend(named, { kind: "HTR", label: "HTR", side: htrSide, moves: htrSol });
         if (partialLength(htrP) > opts.htr.maxTotal) continue;
         yield* fromHTR(htrP, drCase);
       }
@@ -593,7 +602,8 @@ export function* solve(scramble: number[], opts: SolveOptions = DEFAULT_OPTIONS,
             ? { rzp: sol.rzp, setup: sol.setup, family: sol.trigger < 0 ? "" as const : TRIGGERS[sol.trigger].family, findable: true }
             : sol;
           const detail = drDetail(drStart, framed, drSol, d.rzp, d.setup, d.family, d.findable);
-          const drP = extend(eoP, { kind: "DR", label: `DR ${drAxis} (from EO ${eoAxis})`, side: drSide, moves: drSol, detail });
+          const named = withCase(eoP, `EO ${eoAxis}`, detail.cases[0]);
+          const drP = extend(named, { kind: "DR", label: `DR ${drAxis}`, side: drSide, moves: drSol, detail });
           if (partialLength(drP) > opts.dr.maxTotal) continue;
           yield* fromDR(drP, drAxis);
         }

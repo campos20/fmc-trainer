@@ -30,17 +30,18 @@ export function stateAlg(scramble: string, sol: NissSolution): string {
 export const moveCount = (alg: string) => parseAlg(alg).length;
 
 export interface SkeletonStep {
-  side: "normal" | "inverse"; moves: string; label: string; count: number; total: number;
+  side: "normal" | "inverse"; moves: string; label: string; case?: string; count: number; total: number;
   detail?: { cases: string[]; family: string };
 }
 
-/** Skeleton in NISS notation, one step per line with a comment, e.g. "(F' L2 B') // EO fb (3/3)". */
+/** Skeleton in NISS notation, one step per line with a comment, e.g. "(F' L2 B') // EO fb 6e7c (3/3)". */
 export function skeletonText(steps: SkeletonStep[]): string {
   return steps
     .map((s) => {
       const body = s.side === "inverse" && s.moves ? `(${s.moves})` : s.moves;
-      const note = s.detail ? ` ${s.detail.cases.join(" > ")}${s.detail.family ? `, ${s.detail.family} trigger` : ""}` : "";
-      return `${body} // ${s.label}${note} (${s.count}/${s.total})`.trim();
+      const name = s.case ? `${s.label} ${s.case}` : s.label;
+      const note = s.detail ? ` · ${s.detail.cases.join(" > ")}${s.detail.family ? `, ${s.detail.family} trigger` : ""}` : "";
+      return `${body} // ${name}${note} (${s.count}/${s.total})`.trim();
     })
     .join("\n");
 }

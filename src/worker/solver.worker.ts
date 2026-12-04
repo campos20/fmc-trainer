@@ -25,7 +25,7 @@ self.onmessage = (e: MessageEvent<SolveRequest>) => {
     const flush = () => { if (batch.length) { post({ type: "solutions", items: batch }); batch = []; } };
     for (const sol of solve(scramble, e.data.options, (p) => post({ type: "progress", phase: "search", ...p }), start)) {
       const steps = sol.steps.map((st, i) => ({
-        kind: st.kind, label: st.label, side: st.side, moves: formatMoves(st.moves), count: st.moves.length, total: sol.totals[i], detail: st.detail,
+        kind: st.kind, label: st.label, case: st.case, side: st.side, moves: formatMoves(st.moves), count: st.moves.length, total: sol.totals[i], detail: st.detail,
       }));
       // group by EO + DR; when the start already has the DR, by HTR
       const kinds = sol.steps.map((s) => s.kind);

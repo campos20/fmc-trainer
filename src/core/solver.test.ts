@@ -122,7 +122,7 @@ test("drill: EO candidates and findable DRs are real DRs", async () => {
   assert.ok(checked > 0);
 });
 
-test("HTR steps are named after the case they solve, on their side", async () => {
+test("EO and DR steps carry the case they leave, on the side of the next step", async () => {
   const { hyperParityOf } = await import("./hyperparity.ts");
   const sc = parseMoves(SCRAMBLE);
   const sols = [...solve(sc, DEFAULT_OPTIONS)];
@@ -135,7 +135,12 @@ test("HTR steps are named after the case they solve, on their side", async () =>
     const inverse = upTo.filter((st) => st.side === "inverse").flatMap((st) => st.moves);
     const axis = { ud: "UD", fb: "FB", rl: "LR" }[s.steps[drIdx].label.split(" ")[1]];
     const r = hyperParityOf(formatMoves([...invertMoves(inverse), ...sc, ...normal])).find((x) => x.axis === axis)!;
-    assert.equal(htr.label, `HTR ${r[htr.side].name}`);
+    const [eo, dr] = upTo;
+    assert.equal(eo.label, `EO ${eo.label.split(" ")[1]}`);
+    assert.equal(eo.case, dr.detail!.cases[0]);
+    assert.match(dr.label, /^DR (ud|fb|rl)$/);
+    assert.equal(dr.case, r[htr.side].name);
+    assert.equal(htr.label, "HTR");
     if (htr.side === "inverse") inverseSeen = true;
   }
   assert.ok(inverseSeen);
@@ -158,6 +163,11 @@ test("continue from a start: every solution begins with it, from the step it rea
     assert.equal(startStage(sc, start).stage, expected[upTo], `up to step ${upTo}`);
     const sols = [...solve(sc, DEFAULT_OPTIONS, undefined, start)];
     assert.ok(sols.length > 0, `up to step ${upTo}`);
+    // a start that reaches EO or DR carries the case, since it has no step of its own for it
+    if (upTo === 1 || upTo === 2) {
+      const re = upTo === 1 ? /^EO (ud|fb|rl) \de\dc$/ : /^DR (ud|fb|rl) \d[a-d]\d$/;
+      for (const s of sols) assert.match(s.steps.filter((st) => st.kind === "Start").at(-1)!.case!, re);
+    }
     const kinds = ["EO", "DR", "HTR", "Finish"].slice(upTo);
     for (const s of sols) {
       const rest = s.steps.filter((st) => st.kind !== "Start");
