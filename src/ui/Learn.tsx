@@ -1,7 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { CaseImage } from "./CaseImage.tsx";
 import { CubeViewer } from "./CubeViewer.tsx";
 import { useNotation } from "./notation.ts";
-import { CASES, DR_CORNER_STATES, KINNEY_CASES, SPOTS, type Spot } from "../core/cases.ts";
+import { CASES, DR_CORNER_STATES, FB_STATES, KINNEY_CASES, SPOTS, UD_STATES, type Spot } from "../core/cases.ts";
 
 type Open = (scramble: string, solution: string) => void;
 
@@ -359,24 +360,29 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           notation. The labels are the same four on
           each axis, renamed:
         </p>
-        <table className="learn-table">
-          <thead><tr><th>FB (across)</th><th>Meaning</th><th>Section 6</th></tr></thead>
-          <tbody>
-            <tr><td><b>S</b></td><td>Solved: no bad sticker on F and B</td><td>0c</td></tr>
-            <tr><td><b>OF</b></td><td>One Face</td><td>4a</td></tr>
-            <tr><td><b>B</b></td><td>Bars</td><td>4b</td></tr>
-            <tr><td><b>OB</b></td><td>One Bar: only 2 bad corners (or 2 good ones)</td><td>2c</td></tr>
-          </tbody>
-        </table>
-        <table className="learn-table">
-          <thead><tr><th>UD (down)</th><th>Meaning</th><th>Section 6</th></tr></thead>
-          <tbody>
-            <tr><td><b>SL</b></td><td>Slashes</td><td>4d</td></tr>
-            <tr><td><b>S</b></td><td>Solved: half turns alone can solve it</td><td>4a</td></tr>
-            <tr><td><b>B</b></td><td>Bars</td><td>4b</td></tr>
-            <tr><td><b>BS</b></td><td>Bar/Slash</td><td>4c</td></tr>
-          </tbody>
-        </table>
+        <p className="small muted">
+          Only the corners are colored. The faces at the back are drawn away from the cube, seen through
+          it. In parentheses: the label in section 6. Each picture shows one state; half turns change how
+          it looks, but not the label.
+        </p>
+        <h4>FB (across): green is an F or B color, red an R or L color. A red sticker on F or B is bad</h4>
+        <div className="patterns case-images">
+          {FB_STATES.map((x) => (
+            <figure key={x.label} className="pattern">
+              <CaseImage alg={x.alg} axis="fb" label={`${x.words}: ${x.note}`} />
+              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.mcneill})</span><br /><span className="muted">{x.note}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+        <h4>UD (down): white is the U color, yellow the D color</h4>
+        <div className="patterns case-images">
+          {UD_STATES.map((x) => (
+            <figure key={x.label} className="pattern">
+              <CaseImage alg={x.alg} axis="ud" label={`${x.words}: ${x.note}`} />
+              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.mcneill})</span><br /><span className="muted">{x.note}</span></figcaption>
+            </figure>
+          ))}
+        </div>
 
         <h3>Reading the UD state</h3>
         <p>

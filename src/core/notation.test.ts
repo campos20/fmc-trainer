@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CASES, KINNEY_CASES, udPatternName, type Spot } from "./cases.ts";
+import { CASES, FB_STATES, KINNEY_CASES, UD_STATES, udPatternName, type Spot } from "./cases.ts";
 import { applyMoves, CORNERS, cornerPerm, solved, type State } from "./cube.ts";
 import { classifyDRud, tetradLabel, type HyperParity } from "./hyperparity.ts";
-import { caseNames, kinneyCase, udName } from "./notation.ts";
+import { caseNames, fbName, kinneyCase, udName } from "./notation.ts";
 import { hyperParityOf } from "./hyperparity.ts";
 import { upgradeRecords, type LabRecord } from "./lab.ts";
 
@@ -118,4 +118,15 @@ test("lab: records saved without a subcase get one", () => {
   const strip = (h: HyperParity) => { const c = { ...h }; delete c.sub; return c; };
   const rec: LabRecord = { id: 1, source: "pasted", input: alg, alg, axis: r.axis, normal: strip(r.normal), inverse: strip(r.inverse) };
   assert.equal(kinneyCase(upgradeRecords([rec])[0].normal), "B/B 1");
+});
+
+test("learn page: every picture is in the state it illustrates", () => {
+  for (const x of FB_STATES) {
+    const h = classifyDRud(applyMoves(solved(), x.alg));
+    assert.deepEqual([fbName(h.fb, "kinney"), h.fb], [x.label, x.mcneill]);
+  }
+  for (const x of UD_STATES) {
+    const h = classifyDRud(applyMoves(solved(), x.alg));
+    assert.deepEqual([udName(h.ud, "kinney"), h.ud], [x.label, x.mcneill]);
+  }
 });
