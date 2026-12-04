@@ -78,7 +78,7 @@ Then open http://localhost:5173 in your browser.
 
 ### Learn page
 
-A guide for people learning the method: the route and typical step lengths, NISS, how to spot bad edges (EO), what DR is and how its cases and triggers work, what HTR is, and how to read a DR case name such as `4a1` or `2c3` (counting bad corners on F/B, telling 4a from 4b, the QT and the UD label), with a table of every case. Pictures show each FB and UD state. It also explains Kinney's original notation and how to convert between the two. Every example can be shown as a cube or opened in the trainer. The case tables and the recognition rules are checked by tests against the solver's own classification.
+A guide for people learning the method: the route and typical step lengths, NISS, how to spot bad edges (EO), what DR is and how its cases and triggers work, what HTR is, and how to read a DR case name such as `4a1` or `2c3` (counting bad corners on F/B, telling 4a from 4b, the QT and the UD label), with a table of every case. Pictures show each FB and UD state and each numbered case. It also explains Kinney's original notation and how to convert between the two. Every example can be shown as a cube or opened in the trainer. The case tables and the recognition rules are checked by tests against the solver's own classification.
 
 ### Settings page
 

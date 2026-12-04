@@ -330,6 +330,7 @@ td.nowrap { white-space: nowrap; }
 .case-images figcaption { margin-top: 6px; }
 @media (min-width: 640px) { .case-images { display: grid; grid-template-columns: repeat(4, minmax(0, 180px)); } }
 .case-image { display: block; width: 100%; height: 130px; }
+.case-image.both { height: 170px; }
 .case-image polygon { stroke: var(--st-edge); stroke-width: 0.06; stroke-linejoin: round; }
 .st-white { fill: var(--st-white); } .st-yellow { fill: var(--st-yellow); } .st-green { fill: var(--st-green); } .st-red { fill: var(--st-red); }
 .st-body { fill: var(--st-body); } .st-blank { fill: var(--st-blank); }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CASES, FB_STATES, KINNEY_CASES, UD_STATES, udPatternName, type Spot } from "./cases.ts";
+import { CASES, FB_STATES, KINNEY_CASES, NUMBERED_CASES, UD_STATES, udPatternName, type Spot } from "./cases.ts";
 import { applyMoves, CORNERS, cornerPerm, solved, type State } from "./cube.ts";
 import { classifyDRud, tetradLabel, type HyperParity } from "./hyperparity.ts";
 import { caseNames, fbName, kinneyCase, udName } from "./notation.ts";
@@ -128,5 +128,27 @@ test("learn page: every picture is in the state it illustrates", () => {
   for (const x of UD_STATES) {
     const h = classifyDRud(applyMoves(solved(), x.alg));
     assert.deepEqual([udName(h.ud, "kinney"), h.ud], [x.label, x.mcneill]);
+  }
+});
+
+test("learn page: the pictures of the numbered cases show what their captions say", () => {
+  const badAt = new Map<string, string>();
+  for (const x of NUMBERED_CASES) {
+    const h = classifyDRud(applyMoves(solved(), x.alg));
+    assert.equal(kinneyCase(h), x.name);
+    const bad = h.fbBadCorners, place = x.name.split(" ")[0];
+    assert.ok(bad.length <= 4, x.name); // the odd ones out, not the good ones
+    assert.equal(badAt.get(place) ?? bad.join(), bad.join(), x.name);
+    badAt.set(place, bad.join());
+    const yellowBad = bad.filter((c) => h.dCorners.includes(c)).length;
+    const expected: Record<string, unknown> = {
+      "S/OF 1": yellowBad === 0, "S/OF 2": yellowBad === 2,
+      "B/B 1": yellowBad === 2 && onU(bad) === 2 && onU(h.dCorners) === 2,
+      "B/B 2": yellowBad === 4,
+      "B/B 3": yellowBad === 2 && onU(bad) === 2 && onU(h.dCorners) === 3,
+      "BS/OB 1": onU(bad) === 1 && onU(h.dCorners) === 2,
+      "BS/OB 2": onU(bad) === 1 && onU(h.dCorners) === 3,
+    };
+    assert.equal(expected[x.name], true, x.name);
   }
 });

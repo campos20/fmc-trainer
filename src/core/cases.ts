@@ -121,3 +121,14 @@ export const UD_STATES = [
   { label: "B", words: "Bars", mcneill: "4b", note: "perpendicular bars", alg: "R2 U" },
   { label: "BS", words: "Bar/Slash", mcneill: "4c", note: "a bar on one face, a diagonal on the other", alg: "R2 U R2 U R2" },
 ] as const;
+
+/** A state to draw for each numbered case, with the pattern its rule needs on the Learn page. Within a pair or trio, the bad corners are in the same places. */
+export const NUMBERED_CASES = [
+  { name: "S/OF 1", note: "bad corners: one U/D color (here all white)", alg: "U R2 U2" },
+  { name: "S/OF 2", note: "bad corners: two white, two yellow", alg: "U R2 U R2 U2 F2 U'" },
+  { name: "B/B 1", note: "bad corners: two of each; yellow 2 on U, 2 on D", alg: "U R2 U" },
+  { name: "B/B 2", note: "bad corners: one U/D color (here all yellow)", alg: "R2 U R2 U2 F2 U R2 D'" },
+  { name: "B/B 3", note: "bad corners: two of each; yellow 3 on U, 1 on D", alg: "R2 U R2 U R2 U2 F2 U' L2 U'" },
+  { name: "BS/OB 1", note: "bad corners one on U, one on D; yellow 2 and 2", alg: "U R2 U B2 U L2" },
+  { name: "BS/OB 2", note: "bad corners one on U, one on D; yellow 3 and 1", alg: "R2 U R2 U R2 U' F2 D L2 U2" },
+] as const;

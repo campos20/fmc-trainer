@@ -2,7 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { CaseImage } from "./CaseImage.tsx";
 import { CubeViewer } from "./CubeViewer.tsx";
 import { useNotation } from "./notation.ts";
-import { CASES, DR_CORNER_STATES, FB_STATES, KINNEY_CASES, SPOTS, UD_STATES, type Spot } from "../core/cases.ts";
+import { CASES, DR_CORNER_STATES, FB_STATES, KINNEY_CASES, NUMBERED_CASES, SPOTS, UD_STATES, type Spot } from "../core/cases.ts";
 
 type Open = (scramble: string, solution: string) => void;
 
@@ -406,6 +406,20 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           <li><b>B/B 2</b>: the 4 bad corners have the same U/D color. Otherwise it is 1 or 3: use half turns until two bad corners are on U and two on D. <b>B/B 1</b>: the D-colored corners are 2 and 2 as well. <b>B/B 3</b>: they are 3 and 1.</li>
           <li><b>BS/OB 1</b>: half turns can put one bad corner on U and one on D, with the D-colored corners 2 and 2. <b>BS/OB 2</b>: whenever the bad corners are one and one, the D-colored corners are 3 and 1.</li>
         </ul>
+        <p className="small muted">
+          White and yellow are the U and D colors, on every corner. Green and red are shown on the bad
+          corners only.
+        </p>
+        {["S/OF", "B/B", "BS/OB"].map((place) => (
+          <div key={place} className="patterns case-images">
+            {NUMBERED_CASES.filter((x) => x.name.startsWith(`${place} `)).map((x) => (
+              <figure key={x.name} className="pattern">
+                <CaseImage alg={x.alg} axis="both" label={`${x.name}: ${x.note}`} />
+                <figcaption><b>{x.name}</b><br /><span className="muted">{x.note}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
 
         <h3>From one notation to the other</h3>
         <p>
