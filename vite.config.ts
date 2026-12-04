@@ -6,6 +6,9 @@ export default defineConfig(({ command }) => ({
   base: command === "build" ? "/fmc-trainer/" : "/",
   plugins: [react()],
   worker: { format: "es" },
+  server: {
+    open: true,
+  },
   build: {
     rolldownOptions: {
       output: {
