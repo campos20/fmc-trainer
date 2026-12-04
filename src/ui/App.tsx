@@ -5,6 +5,7 @@ import { DrillPanel } from "./DrillPanel.tsx";
 import { Learn } from "./Learn.tsx";
 import { About, SPONSOR } from "./About.tsx";
 import { Settings } from "./Settings.tsx";
+import { NotationContext, useNotationSetting } from "./notation.ts";
 import { useTheme } from "./theme.ts";
 
 type Page = "trainer" | "drill" | "lab" | "learn" | "about" | "settings";
@@ -26,6 +27,7 @@ export function App() {
   const [page, setPage] = useState<Page>(pageFromHash);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useTheme();
+  const [notation, setNotation] = useNotationSetting();
 
   useEffect(() => {
     const onHash = () => { setPage(pageFromHash()); setMenuOpen(false); window.scrollTo(0, 0); };
@@ -49,7 +51,7 @@ export function App() {
   }
 
   return (
-    <>
+    <NotationContext.Provider value={notation}>
       <header className="topbar">
         <div className="topbar-inner">
           <a className="brand" href="#" onClick={() => setMenuOpen(false)}>FMC Trainer</a>
@@ -71,9 +73,9 @@ export function App() {
           : page === "drill" ? <DrillPanel onOpen={openInTrainer} />
           : page === "learn" ? <Learn onOpen={openInTrainer} />
           : page === "about" ? <About />
-          : page === "settings" ? <Settings theme={theme} onTheme={setTheme} />
+          : page === "settings" ? <Settings theme={theme} onTheme={setTheme} notation={notation} onNotation={setNotation} />
           : <Lab />}
       </main>
-    </>
+    </NotationContext.Provider>
   );
 }

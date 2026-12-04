@@ -67,3 +67,68 @@ export function fourCornerLabel(f: Spot[], b: Spot[]): "4a" | "4b" | "other" {
   const beside = (gap[0] === lone[0]) !== (gap[1] === lone[1]); // shares exactly one of row / column
   return beside ? "4b" : "other";
 }
+
+/** Every case in Kinney's notation (abbreviated), in the order of the maze (UD down, FB across). Even and odd have the same UD and FB patterns. */
+export interface KinneyCase {
+  /** without the QT, e.g. "B/B 1" */
+  name: string;
+  /** number of the 40 320 DR corner permutations */
+  count: number;
+  /** McNeill's name by parity of the corner permutation; "0c2*" is HTR up to a y rotation */
+  even: string[];
+  odd: string[];
+  example: string;
+}
+
+export const KINNEY_CASES: KinneyCase[] = [
+  { name: "SL/OF", count: 384, even: ["4a2"], odd: ["4a1"], example: "R2 U2 F2 U" },
+  { name: "SL/B", count: 768, even: ["4b4"], odd: ["4b3"], example: "R2 U R2 U2 F2 U' R2 U" },
+  { name: "S/S", count: 384, even: ["0c0", "0c2*"], odd: ["0c3"], example: "U R2 U2 F2 U R2 U2 F2 U" },
+  { name: "S/OF 1", count: 384, even: ["4a2"], odd: ["4a1"], example: "U" },
+  { name: "S/OF 2", count: 1536, even: ["4a2"], odd: ["4a3"], example: "R2 U R2 U2 F2 U" },
+  { name: "S/B", count: 1536, even: ["4b2"], odd: ["4b3"], example: "R2 U2 F2 U R2 U" },
+  { name: "S/OB", count: 3072, even: ["2c4"], odd: ["2c5"], example: "R2 U R2 U' R2 U R2 U" },
+  { name: "B/S", count: 768, even: ["0c4"], odd: ["0c3"], example: "R2 U R2 U2 F2 U R2 U2 F2 U" },
+  { name: "B/OF", count: 1536, even: ["4a4"], odd: ["4a1"], example: "R2 U" },
+  { name: "B/B 1", count: 1536, even: ["4b2"], odd: ["4b3"], example: "U R2 U" },
+  { name: "B/B 2", count: 768, even: ["4b4"], odd: ["4b3"], example: "R2 U R2 U2 F2 U R2 U" },
+  { name: "B/B 3", count: 3072, even: ["4b4"], odd: ["4b5"], example: "R2 U R2 U R2 U2 F2 U' R2 U" },
+  { name: "B/OB", count: 6144, even: ["2c4"], odd: ["2c3"], example: "R2 U R2 U' R2 U" },
+  { name: "BS/OF", count: 3072, even: ["4a4"], odd: ["4a3"], example: "R2 U R2 U R2 U2 F2 U" },
+  { name: "BS/B", count: 6144, even: ["4b2"], odd: ["4b5"], example: "R2 U R2 U" },
+  { name: "BS/OB 1", count: 6144, even: ["2c4"], odd: ["2c3"], example: "U R2 U R2 U" },
+  { name: "BS/OB 2", count: 3072, even: ["2c4"], odd: ["2c5"], example: "R2 U R2 U R2 U' F2 U" },
+];
+
+/** The UD rule on the Learn page, when two D-colored corners are on U and two on D (both seen from above). */
+export function udPatternName(u: Spot[], d: Spot[]): "S" | "SL" | "B" | "BS" {
+  const bar = (s: Spot[]) => s[0][0] === s[1][0] || s[0][1] === s[1][1];
+  if (bar(u) !== bar(d)) return "BS";
+  if (!bar(u)) return u.every((x) => d.includes(x)) ? "S" : "SL"; // same diagonal, or crossed
+  return (u[0][0] === u[1][0]) === (d[0][0] === d[1][0]) ? "S" : "B"; // parallel bars, or perpendicular
+}
+
+/** The labels of each axis, in maze order, with a state to draw (D-colored corners are 2-2 on U and D, or solved). */
+export const FB_STATES = [
+  { label: "S", words: "Solved", mcneill: "0c", note: "no bad sticker on F and B", alg: "" },
+  { label: "OF", words: "One Face", mcneill: "4a", note: "here a U turn away from solved", alg: "U" },
+  { label: "B", words: "Bars", mcneill: "4b", note: "here a bad bar on top of F and one on the side of B", alg: "U R2 U R2" },
+  { label: "OB", words: "One Bar", mcneill: "2c", note: "only 2 bad corners (or 2 good ones)", alg: "U R2 U L2 D" },
+] as const;
+export const UD_STATES = [
+  { label: "SL", words: "Slashes", mcneill: "4d", note: "diagonals that cross", alg: "R2 U2 B2 U" },
+  { label: "S", words: "Solved", mcneill: "4a", note: "or solvable with half turns alone", alg: "" },
+  { label: "B", words: "Bars", mcneill: "4b", note: "perpendicular bars", alg: "R2 U" },
+  { label: "BS", words: "Bar/Slash", mcneill: "4c", note: "a bar on one face, a diagonal on the other", alg: "R2 U R2 U R2" },
+] as const;
+
+/** A state to draw for each numbered case, with the pattern its rule needs on the Learn page. Within a pair or trio, the bad corners are in the same places. */
+export const NUMBERED_CASES = [
+  { name: "S/OF 1", note: "bad corners: one U/D color (here all white)", alg: "U R2 U2" },
+  { name: "S/OF 2", note: "bad corners: two white, two yellow", alg: "U R2 U R2 U2 F2 U'" },
+  { name: "B/B 1", note: "bad corners: two of each; yellow 2 on U, 2 on D", alg: "U R2 U" },
+  { name: "B/B 2", note: "bad corners: one U/D color (here all yellow)", alg: "R2 U R2 U2 F2 U R2 D'" },
+  { name: "B/B 3", note: "bad corners: two of each; yellow 3 on U, 1 on D", alg: "R2 U R2 U R2 U2 F2 U' L2 U'" },
+  { name: "BS/OB 1", note: "bad corners one on U, one on D; yellow 2 and 2", alg: "U R2 U B2 U L2" },
+  { name: "BS/OB 2", note: "bad corners one on U, one on D; yellow 3 and 1", alg: "R2 U R2 U R2 U' F2 D L2 U2" },
+] as const;

@@ -1,5 +1,6 @@
 import type { DRDetail, DrillCase, SolveOptions } from "../core/solver.ts";
 import type { AxisName } from "../core/cubie.ts";
+import type { CaseNames } from "../core/notation.ts";
 import type { HyperParity } from "../core/hyperparity.ts";
 
 export interface SolveRequest {
@@ -12,8 +13,8 @@ export interface SolveRequest {
 export interface StepDTO {
   kind: "Start" | "EO" | "DR" | "HTR" | "Finish";
   label: string;
-  /** the case this step leaves: EO → "6e7c", DR → "4b2" */
-  case?: string;
+  /** the case this step leaves, in each notation: EO → "6e7c", DR → "4b2" */
+  case?: CaseNames;
   side: "normal" | "inverse";
   moves: string;
   count: number;

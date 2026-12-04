@@ -8,7 +8,7 @@
 //   - parity of the corner permutation
 //   - QT: the fewest U/D quarter turns needed to bring corners into HTR,
 //     with any number of half turns allowed. Computed exactly by search.
-// The paper's short name is FB label + QT, e.g. "2c4" or "4b2".
+// The paper's short name is FB label + QT, e.g. "2c4" or "4b2". notation.ts has the other notation.
 
 import { CORNER_MOVE, CORNERS, DR_AXES, colorAt, cornerPerm, isDRud, slotOf, stateOnAxis, type DRAxis, type Face, type State } from "./cube.ts";
 import { invertAlg } from "./edges.ts";
@@ -123,9 +123,14 @@ export function tetradLabel(set: number[]): TetradLabel {
 // ---------- classification ----------
 export type FBLabel = "0c" | "2c" | "4a" | "4b" | "4c" | "4d";
 
+/** Tells apart the cases that share a UD and an FB label: 4a+4a (1-2), 4b+4b (1-3), 4c+2c (1-2). */
+export type Subcase = 1 | 2 | 3;
+
 export interface HyperParity {
   ud: TetradLabel;
   fb: FBLabel;
+  /** only when UD + FB has several cases */
+  sub?: Subcase;
   parity: "even" | "odd";
   qt: number;
   /** paper notation: FB label + QT, e.g. "2c4" */
@@ -144,6 +149,19 @@ function permParity(p: Perm): "even" | "odd" {
   let inv = 0;
   for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) if (p[j] < p[i]) inv++;
   return inv % 2 ? "odd" : "even";
+}
+
+const [UFR, UBL] = [pos("UFR"), pos("UBL")];
+
+/**
+ * Swapping the pieces UFR and UBL flips the parity but keeps the UD and FB patterns, so a
+ * pattern has two QTs (the paper's "1/2", "2/3", …). The lower one gives the subcase.
+ */
+function subcase(ud: TetradLabel, fb: FBLabel, p: Perm): Subcase | undefined {
+  const first = { "4a4a": 1, "4b4b": 2, "4c2c": 3 }[ud + fb];
+  if (first === undefined) return undefined;
+  const swapped = p.map((x) => (x === UFR ? UBL : x === UBL ? UFR : x));
+  return (Math.min(QT_TABLE[rank(p)], QT_TABLE[rank(swapped)]) - first + 1) as Subcase;
 }
 
 /** Classify a state that is in DR on the U/D axis. */
@@ -167,6 +185,7 @@ export function classifyDRud(s: State): HyperParity {
   return {
     ud,
     fb,
+    sub: subcase(ud, fb, perm),
     parity: permParity(perm),
     qt,
     name: `${fb}${qt}`,

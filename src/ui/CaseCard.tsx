@@ -1,7 +1,9 @@
-import type { HyperParity } from "../core/hyperparity.ts";
+import type { FBLabel, HyperParity, TetradLabel } from "../core/hyperparity.ts";
+import { caseName, fbName, udName } from "../core/notation.ts";
+import { useNotation } from "./notation.ts";
 
-const FB_COLS = ["0c", "4a", "4b", "2c"];
-const UD_ROWS = ["4d", "4a", "4b", "4c"];
+const FB_COLS: FBLabel[] = ["0c", "4a", "4b", "2c"];
+const UD_ROWS: TetradLabel[] = ["4d", "4a", "4b", "4c"];
 
 export function caseNotes(h: HyperParity): string[] {
   const notes: string[] = [];
@@ -13,13 +15,14 @@ export function caseNotes(h: HyperParity): string[] {
 
 /** The 4×4 hyper-parity grid (FB across, UD down) with the case marked. */
 function Maze({ h }: { h: HyperParity }) {
+  const notation = useNotation();
   return (
     <div className="maze">
       <div />
-      {FB_COLS.map((c) => <div key={c} className="maze-head">{c}</div>)}
+      {FB_COLS.map((c) => <div key={c} className="maze-head">{fbName(c, notation)}</div>)}
       {UD_ROWS.map((r) => (
         <div key={r} className="maze-row">
-          <div className="maze-head">{r}</div>
+          <div className="maze-head">{udName(r, notation)}</div>
           {FB_COLS.map((c) => (
             <div key={c} className={`maze-cell ${h.fb === c && h.ud === r ? "here" : ""}`}>
               {h.fb === c && h.ud === r ? h.qt : ""}
@@ -32,13 +35,14 @@ function Maze({ h }: { h: HyperParity }) {
 }
 
 export function CaseCard({ title, h }: { title: string; h: HyperParity }) {
+  const notation = useNotation();
   return (
     <div className="case">
       <div className="case-title">{title}</div>
-      <div className="case-name">{h.name}</div>
+      <div className="case-name">{caseName(h, notation)}</div>
       <dl>
-        <dt>FB</dt><dd>{h.fb}</dd>
-        <dt>UD</dt><dd>{h.ud}</dd>
+        <dt>FB</dt><dd>{fbName(h.fb, notation)}</dd>
+        <dt>UD</dt><dd>{udName(h.ud, notation)}</dd>
         <dt>Parity</dt><dd>{h.parity}</dd>
         <dt>QT to HTR</dt><dd>{h.qt}</dd>
       </dl>
