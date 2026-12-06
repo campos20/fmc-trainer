@@ -219,11 +219,13 @@ export function Learn({ onOpen }: { onOpen: Open }) {
             <tr><td><code>R</code></td><td>4e4c</td><td><Try alg="R'" onOpen={onOpen} /></td></tr>
             <tr><td><code>R U R</code></td><td>2e3c</td><td><Try alg="R' U' R'" onOpen={onOpen} /></td></tr>
             <tr><td><code>R U2 R</code></td><td>2e4c</td><td><Try alg="R' U2 R'" onOpen={onOpen} /></td></tr>
+            <tr><td><code>R F2 R</code></td><td>2e4c</td><td><Try alg="R' F2 R'" onOpen={onOpen} /></td></tr>
             <tr><td><code>R U L</code></td><td>8e7c</td><td><Try alg="L' U' R'" onOpen={onOpen} /></td></tr>
           </tbody>
         </table>
         <p className="muted small">
-          Triggers work in any direction: R or L first, U or D in the middle, primes anywhere. The trainer
+          Triggers work in any direction: R or L first, U or D in the middle, primes anywhere.
+          <code>R U2 R</code> and <code>R F2 R</code> solve the same case, a column and a bar, seen from two sides: check both. The trainer
           only uses <code>R U L</code> right after the EO, never after an RZP. Optimal DR from EO is 7.8 moves on average and at most 10.
         </p>
         <p>

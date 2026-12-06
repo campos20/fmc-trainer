@@ -222,22 +222,24 @@ function searchStep(step: Step, c: Cubie, slack: number, maxLen: number, limit: 
 // moves that change the DR case (bad edges, bad corners). A findable DR is:
 //   RZP      0..3 moves of any kind, ending with an R/L quarter turn, reaching a trigger case
 //   setup    U/D turns and half turns only: they keep the case, they place the pieces
-//   trigger  R | R U R | R U2 R | R U L  (any directions, R or L first, U or D in the middle)
+//   trigger  R | R U R | R U2 R | R F2 R | R U L  (any directions, R or L first; U or D in the
+//            middle, or F2/B2 between two turns of the same face)
 // The R U L trigger (8e7c) is only used straight after the EO, never after an RZP.
 
 const isTriggerQT = (m: number) => (faceOf(m) === 1 || faceOf(m) === 4) && m % 3 !== 1;
-export type TriggerFamily = "R" | "R U R" | "R U2 R" | "R U L";
+export type TriggerFamily = "R" | "R U R" | "R U2 R" | "R F2 R" | "R U L";
 interface Trigger { moves: number[]; family: TriggerFamily }
 
 const TRIGGERS: Trigger[] = (() => {
   const out: Trigger[] = [];
   const qts = [3, 5, 12, 14]; // R R' L L'
   for (const q of qts) out.push({ moves: [q], family: "R" });
-  for (const q1 of qts) for (const mid of [0, 1, 2, 9, 10, 11]) for (const q2 of qts) {
+  for (const q1 of qts) for (const mid of [0, 1, 2, 9, 10, 11, 7, 16]) for (const q2 of qts) {
     const same = faceOf(q1) === faceOf(q2);
     const half = mid % 3 === 1;
+    const fb = mid === 7 || mid === 16; // F2 or B2
     if (!same && half) continue;
-    out.push({ moves: [q1, mid, q2], family: !same ? "R U L" : half ? "R U2 R" : "R U R" });
+    out.push({ moves: [q1, mid, q2], family: fb ? "R F2 R" : !same ? "R U L" : half ? "R U2 R" : "R U R" });
   }
   return out;
 })();

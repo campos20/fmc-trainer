@@ -66,7 +66,7 @@ test("loading a skeleton up to DR gives a DR state in the trainer", async () => 
 test("triggers: the DR case each trigger solves", async () => {
   const { eoCandidates, drillDRs } = await import("./solver.ts");
   // from a solved cube, the inverse of a trigger gives its case; EO is already done
-  const cases: Record<string, string> = { "R": "4e4c", "R U R": "2e3c", "R U2 R": "2e4c", "R U L": "8e7c" };
+  const cases: Record<string, string> = { "R": "4e4c", "R U R": "2e3c", "R U2 R": "2e4c", "R F2 R": "2e4c", "R U L": "8e7c" };
   for (const [trig, name] of Object.entries(cases)) {
     const sc = invertMoves(parseMoves(trig));
     const eo = eoCandidates(sc, 0, false).find((e) => e.axis === "fb")!;
@@ -75,6 +75,15 @@ test("triggers: the DR case each trigger solves", async () => {
     const ud = drs.filter((d) => d.axis === "ud");
     assert.ok(ud.some((d) => d.detail.family === trig && d.detail.rzp === ""), trig);
   }
+});
+
+test("findable mode: the R F2 R trigger finds Tronto's 16 (FMC 2019 world record)", () => {
+  // EO (U D' F R), then setup L2 F' B2 and trigger D' R2 D' on the inverse: framed, that is B2 U' D2 [R' F2 R']
+  const sc = "R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F";
+  const best = [...solve(parseMoves(sc), DEFAULT_OPTIONS)].sort((a, b) => a.moves.length - b.moves.length)[0];
+  assert.equal(best.moves.length, 16);
+  assert.equal(best.steps[1].detail?.family, "R F2 R");
+  assert.deepEqual(applyMoves(solved(), `${sc} ${formatMoves(best.moves)}`), solved());
 });
 
 test("findable mode: short EO, DR made of setup moves + triggers", () => {
