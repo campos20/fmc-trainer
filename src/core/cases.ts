@@ -110,16 +110,16 @@ export function udPatternName(u: Spot[], d: Spot[]): "S" | "SL" | "B" | "BS" {
 
 /** The labels of each axis, in maze order, with a state to draw (D-colored corners are 2-2 on U and D, or solved). */
 export const FB_STATES = [
-  { label: "S", words: "Solved", mcneill: "0c", note: "no bad sticker on F and B", alg: "" },
-  { label: "OF", words: "One Face", mcneill: "4a", note: "here a U turn away from solved", alg: "U" },
-  { label: "B", words: "Bars", mcneill: "4b", note: "here a bad bar on top of F and one on the side of B", alg: "U R2 U R2" },
-  { label: "OB", words: "One Bar", mcneill: "2c", note: "only 2 bad corners (or 2 good ones)", alg: "U R2 U L2 D" },
+  { label: "S", words: "Solved", wen: "0c", note: "no bad sticker on F and B", alg: "" },
+  { label: "OF", words: "One Face", wen: "4a", note: "here a U turn away from solved", alg: "U" },
+  { label: "B", words: "Bars", wen: "4b", note: "here a bad bar on top of F and one on the side of B", alg: "U R2 U R2" },
+  { label: "OB", words: "One Bar", wen: "2c", note: "only 2 bad corners (or 2 good ones)", alg: "U R2 U L2 D" },
 ] as const;
 export const UD_STATES = [
-  { label: "SL", words: "Slashes", mcneill: "4d", note: "diagonals that cross", alg: "R2 U2 B2 U" },
-  { label: "S", words: "Solved", mcneill: "4a", note: "or solvable with half turns alone", alg: "" },
-  { label: "B", words: "Bars", mcneill: "4b", note: "perpendicular bars", alg: "R2 U" },
-  { label: "BS", words: "Bar/Slash", mcneill: "4c", note: "a bar on one face, a diagonal on the other", alg: "R2 U R2 U R2" },
+  { label: "SL", words: "Slashes", wen: "4d", note: "diagonals that cross", alg: "R2 U2 B2 U" },
+  { label: "S", words: "Solved", wen: "4a", note: "or solvable with half turns alone", alg: "" },
+  { label: "B", words: "Bars", wen: "4b", note: "perpendicular bars", alg: "R2 U" },
+  { label: "BS", words: "Bar/Slash", wen: "4c", note: "a bar on one face, a diagonal on the other", alg: "R2 U R2 U R2" },
 ] as const;
 
 /** A state to draw for each numbered case, with the pattern its rule needs on the Learn page. Within a pair or trio, the bad corners are in the same places. */

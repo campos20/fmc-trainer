@@ -449,7 +449,7 @@ function drCaseOf(scramble: number[], p: Partial, axis: AxisName): DRCase | unde
 function withCase(p: Partial, stage: string, name: CaseNames | undefined): Partial {
   const last = p.steps.at(-1);
   if (!last || !name) return p;
-  const named = last.kind === "Start" ? { mcneill: `${stage} ${name.mcneill}`, kinney: `${stage} ${name.kinney}` } : name;
+  const named = last.kind === "Start" ? { wen: `${stage} ${name.wen}`, kinney: `${stage} ${name.kinney}` } : name;
   return { ...p, steps: [...p.steps.slice(0, -1), { ...last, case: named }] };
 }
 
@@ -606,7 +606,7 @@ export function* solve(scramble: number[], opts: SolveOptions = DEFAULT_OPTIONS,
             ? { rzp: sol.rzp, setup: sol.setup, family: sol.trigger < 0 ? "" as const : TRIGGERS[sol.trigger].family, findable: true }
             : sol;
           const detail = drDetail(drStart, framed, drSol, d.rzp, d.setup, d.family, d.findable);
-          const named = withCase(eoP, `EO ${eoAxis}`, { mcneill: detail.cases[0], kinney: detail.cases[0] });
+          const named = withCase(eoP, `EO ${eoAxis}`, { wen: detail.cases[0], kinney: detail.cases[0] });
           const drP = extend(named, { kind: "DR", label: `DR ${drAxis}`, side: drSide, moves: drSol, detail });
           if (partialLength(drP) > opts.dr.maxTotal) continue;
           yield* fromDR(drP, drAxis);

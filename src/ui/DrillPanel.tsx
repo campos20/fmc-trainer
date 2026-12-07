@@ -260,7 +260,7 @@ export function DrillPanel({ onOpen }: { onOpen: (scramble: string, solution: st
                       <td className="small nowrap">{d.normal && <><b>{caseName(d.normal, notation)}</b> / inv <b>{d.inverse && caseName(d.inverse, notation)}</b></>}</td>
                       <td>
                         <button className="link" onClick={() => onOpen(drill.scramble, skeletonText([
-                          { side: drill.eo.side, moves: drill.eo.moves, label: `EO ${drill.eo.axis}`, case: { mcneill: d.detail.cases[0], kinney: d.detail.cases[0] }, count: parseMoves(drill.eo.moves).length, total: parseMoves(drill.eo.moves).length },
+                          { side: drill.eo.side, moves: drill.eo.moves, label: `EO ${drill.eo.axis}`, case: { wen: d.detail.cases[0], kinney: d.detail.cases[0] }, count: parseMoves(drill.eo.moves).length, total: parseMoves(drill.eo.moves).length },
                           { side: d.side, moves: d.moves, label: `DR ${d.axis}`, case: d.normal && caseNames(d.normal), count: parseMoves(d.moves).length, total: d.total, detail: d.detail },
                         ], notation))}>open in trainer</button>
                       </td>

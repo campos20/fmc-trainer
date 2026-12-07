@@ -36,7 +36,7 @@ export interface SkeletonStep {
 }
 
 /** Skeleton in NISS notation, one step per line with a comment, e.g. "(F' L2 B') // EO fb 6e7c (3/3)". */
-export function skeletonText(steps: SkeletonStep[], notation: Notation = "mcneill"): string {
+export function skeletonText(steps: SkeletonStep[], notation: Notation = "wen"): string {
   return steps
     .map((s) => {
       const body = s.side === "inverse" && s.moves ? `(${s.moves})` : s.moves;

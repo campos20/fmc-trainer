@@ -372,7 +372,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           {FB_STATES.map((x) => (
             <figure key={x.label} className="pattern">
               <CaseImage alg={x.alg} axis="fb" label={`${x.words}: ${x.note}`} />
-              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.mcneill})</span><br /><span className="muted">{x.note}</span></figcaption>
+              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.wen})</span><br /><span className="muted">{x.note}</span></figcaption>
             </figure>
           ))}
         </div>
@@ -381,7 +381,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           {UD_STATES.map((x) => (
             <figure key={x.label} className="pattern">
               <CaseImage alg={x.alg} axis="ud" label={`${x.words}: ${x.note}`} />
-              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.mcneill})</span><br /><span className="muted">{x.note}</span></figcaption>
+              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.wen})</span><br /><span className="muted">{x.note}</span></figcaption>
             </figure>
           ))}
         </div>
