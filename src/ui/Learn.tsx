@@ -474,6 +474,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
         <ul>
           <li>Rodney Kinney, <i>Hyper-Parity</i> (2020): the maze of cases, and the original notation (Solved/One Face, Bars/One Bar…).</li>
           <li>Chong Wen, <a href="https://docs.google.com/spreadsheets/d/1ZhulzHeNgv2Hiy4x9R1MzsMRlPlI-E8DRiHFJlPlboM/edit" target="_blank" rel="noreferrer"><i>HTR better smh</i></a> (sheet): the 4a1, 2c3… notation, with a table of how to solve each case.</li>
+          <li>Jayden McNeill (ottozing), <a href="https://www.speedsolving.com/threads/fmc-a-guide-for-finding-drs-domino-reduction-guide.87402/" target="_blank" rel="noreferrer"><i>A guide for finding DR's</i></a> (2022): EO, then moves to a trigger case, then the trigger; which triggers to learn first. Also <i>A guide for finding HTR's once you've found a DR</i> (2022): recognizing the corner case after DR.</li>
           <li>The <b>About</b> page has a link to this project's source code.</li>
         </ul>
       </Section>
