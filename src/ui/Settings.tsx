@@ -8,7 +8,7 @@ const THEMES: { value: ThemeChoice; label: string; hint: string }[] = [
 ];
 
 const NOTATION_CHOICES: { value: Notation; label: string; hint: string }[] = [
-  { value: "mcneill", label: "4b2", hint: "Jayden McNeill (ottozing)" },
+  { value: "mcneill", label: "4b2", hint: "Chong Wen" },
   { value: "kinney", label: "B/B 1 (2QT)", hint: "Rodney Kinney's first version (Bars/Bars), abbreviated" },
 ];
 

@@ -74,7 +74,7 @@ export interface KinneyCase {
   name: string;
   /** number of the 40 320 DR corner permutations */
   count: number;
-  /** McNeill's name by parity of the corner permutation; "0c2*" is HTR up to a y rotation */
+  /** Chong Wen's name (4a1 notation) by parity of the corner permutation; "0c2*" is HTR up to a y rotation */
   even: string[];
   odd: string[];
   example: string;

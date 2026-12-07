@@ -258,7 +258,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
 
       <Section id="cases" title="6. Reading a DR case: 4a1, 2c3…">
         <p>
-          There are two notations for DR cases. This section explains Jayden McNeill's (ottozing), which
+          There are two notations for DR cases. This section explains Chong Wen's, which
           Rodney Kinney's <i>Hyper-Parity</i> (2020) uses today. Section 7 explains the one from Kinney's
           first version, and how to go from one to the other. The trainer shows the one you choose
           in <a href="#settings">Settings</a>. A name like <b>4a1</b> has two parts:
@@ -473,7 +473,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
       <Section id="more" title="9. Further reading">
         <ul>
           <li>Rodney Kinney, <i>Hyper-Parity</i> (2020): the maze of cases, and the original notation (Solved/One Face, Bars/One Bar…).</li>
-          <li><a href="https://www.speedsolving.com/members/ottozing.13768/" target="_blank" rel="noreferrer">Jayden McNeill (ottozing)</a>: the 4a1, 2c3… notation.</li>
+          <li>Chong Wen, <a href="https://docs.google.com/spreadsheets/d/1ZhulzHeNgv2Hiy4x9R1MzsMRlPlI-E8DRiHFJlPlboM/edit" target="_blank" rel="noreferrer"><i>HTR better smh</i></a> (sheet): the 4a1, 2c3… notation, with a table of how to solve each case.</li>
           <li>The <b>About</b> page has a link to this project's source code.</li>
         </ul>
       </Section>

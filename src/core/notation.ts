@@ -1,5 +1,5 @@
 // The two notations for the hyper-parity case of a DR state.
-//   mcneill: FB label + QT, e.g. "4b2" (Jayden McNeill, "ottozing"; used in the current Hyper-Parity paper)
+//   mcneill: FB label + QT, e.g. "4b2" (Chong Wen; used in the current Hyper-Parity paper. The id "mcneill" is kept because it is saved in localStorage)
 //   kinney:  UD state, FB state, subcase, e.g. "B/B 1 (2QT)" (Rodney Kinney's first version,
 //            "Bars/Bars (2QT)", abbreviated to initials)
 // They are not a renaming of each other: one name in either can be several in the other.
