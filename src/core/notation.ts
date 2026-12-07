@@ -1,13 +1,13 @@
 // The two notations for the hyper-parity case of a DR state.
-//   mcneill: FB label + QT, e.g. "4b2" (Jayden McNeill, "ottozing"; used in the current Hyper-Parity paper)
-//   kinney:  UD state, FB state, subcase, e.g. "B/B 1 (2QT)" (Rodney Kinney's first version,
+//   wen: FB label + QT, e.g. "4b2" (Chong Wen; used in the current Hyper-Parity paper)
+//   kinney: UD state, FB state, subcase, e.g. "B/B 1 (2QT)" (Rodney Kinney's first version,
 //            "Bars/Bars (2QT)", abbreviated to initials)
 // They are not a renaming of each other: one name in either can be several in the other.
 
 import type { FBLabel, HyperParity, Subcase, TetradLabel } from "./hyperparity.ts";
 
-export type Notation = "mcneill" | "kinney";
-export const NOTATIONS: Notation[] = ["mcneill", "kinney"];
+export type Notation = "wen" | "kinney";
+export const NOTATIONS: Notation[] = ["wen", "kinney"];
 
 /** One case, written in every notation. */
 export type CaseNames = Record<Notation, string>;
@@ -23,5 +23,5 @@ export const fbName = (fb: FBLabel, n: Notation) => (n === "kinney" ? KINNEY_FB[
 export const kinneyCase = (h: { ud: TetradLabel; fb: FBLabel; sub?: Subcase }) =>
   `${KINNEY_UD[h.ud]}/${KINNEY_FB[h.fb]}${h.sub ? ` ${h.sub}` : ""}`;
 
-export const caseNames = (h: HyperParity): CaseNames => ({ mcneill: h.name, kinney: `${kinneyCase(h)} (${h.qt}QT)` });
+export const caseNames = (h: HyperParity): CaseNames => ({ wen: h.name, kinney: `${kinneyCase(h)} (${h.qt}QT)` });
 export const caseName = (h: HyperParity, n: Notation) => caseNames(h)[n];

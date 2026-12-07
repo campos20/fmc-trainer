@@ -16,7 +16,7 @@ A trainer for FMC (Fewest Moves) solutions by the EO → DR → HTR route, with 
 - [x] Hyper-parity lab: classify many DR states, normal × inverse cross-table, CSV/JSON export
 - [x] Browser UI: scramble input, cube viewer, bad-edge stats for the normal and inverse scramble
 - [x] Solver: EO → DR → HTR → finish with NISS, listing many solutions (≤ 26 moves by default)
-- [x] Findable mode: EO ≤ 5, DR = RZP ≤ 3 + setup + trigger (R, R U R, R U2 R, R U L)
+- [x] Findable mode: EO ≤ 5, DR = RZP ≤ 3 + setup + trigger (R, R U R, R U2 R, R F2 R, R U L)
 - [x] DR drill: find a DR after a given EO, then compare with the findable DRs
 - [x] Learn page (EO, DR, HTR, reading DR cases) and About page
 - [x] Continue from a given start: finish solutions from the moves already found (EO, DR or HTR)
@@ -55,7 +55,7 @@ Then open http://localhost:5173 in your browser.
 - **Findable / Any moves.** Findable (the default) keeps EOs of 0 to 5 moves and DRs made the way they are found over the board. In the DR frame (EO on F/B, DR on U/D):
   - **RZP**: up to 3 moves, ending with an R/L quarter turn, reaching a trigger case (or nothing, when the EO already leaves one);
   - **setup**: U/D turns and half turns, which keep the case and place the pieces;
-  - **trigger**: `R` (4e4c), `R U R` (2e3c), `R U2 R` (2e4c) or `R U L` (8e7c), in any directions, R or L first, U or D in the middle. `R U L` is only used straight after the EO, never after an RZP.
+  - **trigger**: `R` (4e4c), `R U R` (2e3c), `R U2 R` or `R F2 R` (2e4c), or `R U L` (8e7c), in any directions, R or L first, U or D in the middle (or F2/B2 between two turns of the same face). `R U L` is only used straight after the EO, never after an RZP.
   *Any moves* searches the shortest steps with no restriction, and marks DRs that don't fit the pattern. HTR and finish are always searched by computer.
 - Each DR shows its case after the EO and after the RZP (bad edges, counted both ways, then bad corners, e.g. `6e7c > 4e4c`), the moves as `RZP | setup [trigger]`, the trigger family and the hyper-parity case it reaches.
 - **Sort: best DR first** orders by EO + DR moves, then by the QT of the DR case. **DR QT ≤** hides DRs with a harder HTR.
@@ -83,7 +83,7 @@ A guide for people learning the method: the route and typical step lengths, NISS
 ### Settings page
 
 - **Theme**: Auto (follows your system's light/dark setting), Light or Dark. Saved in this browser.
-- **DR case notation**: `4b2` (Jayden McNeill, ottozing; the default) or `B/B 1 (2QT)` (Rodney Kinney's first version, e.g. *Bars/Bars*, *Solved/One Face*, abbreviated to initials). Saved in this browser and used on every page. CSV and JSON exports keep the `4b2` names whatever the setting; the CSV also has the abbreviated Kinney names in its last two columns.
+- **DR case notation**: `4b2` (Chong Wen; the default) or `B/B 1 (2QT)` (Rodney Kinney's first version, e.g. *Bars/Bars*, *Solved/One Face*, abbreviated to initials). Saved in this browser and used on every page. CSV and JSON exports keep the `4b2` names whatever the setting; the CSV also has the abbreviated Kinney names in its last two columns.
 
 ### About page
 

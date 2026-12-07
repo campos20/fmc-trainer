@@ -137,7 +137,7 @@ export function SolverPanel({ scramble, start, onLoad }: { scramble: string; sta
         <div className="row small muted">
           EO at most {num(fd.eoMax, (n) => setFd({ eoMax: n }), 0, 7)} moves ·
           DR = RZP of at most {num(fd.rzpMax, (n) => setFd({ rzpMax: n }), 0, 5)} moves, setup, then a trigger
-          <span title="Triggers (DR on U/D after EO on F/B): R (4e4c), R U R (2e3c), R U2 R (2e4c), R U L (8e7c), any directions, R or L first, U or D in the middle. Setup moves are U/D turns and half turns: they keep the case. The RZP ends with an R/L quarter turn and leads to a trigger case. R U L is only used straight after the EO, never after an RZP.">ⓘ</span>
+          <span title="Triggers (DR on U/D after EO on F/B): R (4e4c), R U R (2e3c), R U2 R or R F2 R (2e4c), R U L (8e7c), any directions, R or L first, U or D in the middle (or F2/B2 between two turns of the same face). Setup moves are U/D turns and half turns: they keep the case. The RZP ends with an R/L quarter turn and leads to a trigger case. R U L is only used straight after the EO, never after an RZP.">ⓘ</span>
         </div>
       )}
 

@@ -22,16 +22,16 @@ const ALL: { s: State; h: HyperParity }[] = (() => {
   }
   return out.map((s) => ({ s, h: classifyDRud(s) }));
 })();
-const mcneill = (h: HyperParity) => (h.htrUpToRotation ? `${h.name}*` : h.name);
+const wen = (h: HyperParity) => (h.htrUpToRotation ? `${h.name}*` : h.name);
 
-test("the case tables match all 40 320 corner states, and name + parity converts Kinney to McNeill", () => {
+test("the case tables match all 40 320 corner states, and name + parity converts Kinney's names to Wen's", () => {
   assert.equal(ALL.length, 40320);
   const found = new Map<string, { count: number; even: Set<string>; odd: Set<string> }>();
   for (const { h } of ALL) {
     const k = kinneyCase(h);
     const f = found.get(k) ?? { count: 0, even: new Set<string>(), odd: new Set<string>() };
     f.count++;
-    f[h.parity].add(mcneill(h));
+    f[h.parity].add(wen(h));
     found.set(k, f);
     assert.equal(caseNames(h).kinney, `${k} (${h.qt}QT)`);
   }
@@ -43,7 +43,7 @@ test("the case tables match all 40 320 corner states, and name + parity converts
     assert.deepEqual([...f.odd].sort(), [...c.odd].sort(), c.name);
     assert.equal(kinneyCase(classifyDRud(applyMoves(solved(), c.example))), c.name);
   }
-  // both tables cover the same McNeill names
+  // both tables cover the same names in Wen's notation
   assert.deepEqual([...new Set(KINNEY_CASES.flatMap((c) => [...c.even, ...c.odd]))].sort(), CASES.map((c) => c.name).sort());
 });
 
@@ -123,11 +123,11 @@ test("lab: records saved without a subcase get one", () => {
 test("learn page: every picture is in the state it illustrates", () => {
   for (const x of FB_STATES) {
     const h = classifyDRud(applyMoves(solved(), x.alg));
-    assert.deepEqual([fbName(h.fb, "kinney"), h.fb], [x.label, x.mcneill]);
+    assert.deepEqual([fbName(h.fb, "kinney"), h.fb], [x.label, x.wen]);
   }
   for (const x of UD_STATES) {
     const h = classifyDRud(applyMoves(solved(), x.alg));
-    assert.deepEqual([udName(h.ud, "kinney"), h.ud], [x.label, x.mcneill]);
+    assert.deepEqual([udName(h.ud, "kinney"), h.ud], [x.label, x.wen]);
   }
 });
 

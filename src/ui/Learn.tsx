@@ -219,11 +219,13 @@ export function Learn({ onOpen }: { onOpen: Open }) {
             <tr><td><code>R</code></td><td>4e4c</td><td><Try alg="R'" onOpen={onOpen} /></td></tr>
             <tr><td><code>R U R</code></td><td>2e3c</td><td><Try alg="R' U' R'" onOpen={onOpen} /></td></tr>
             <tr><td><code>R U2 R</code></td><td>2e4c</td><td><Try alg="R' U2 R'" onOpen={onOpen} /></td></tr>
+            <tr><td><code>R F2 R</code></td><td>2e4c</td><td><Try alg="R' F2 R'" onOpen={onOpen} /></td></tr>
             <tr><td><code>R U L</code></td><td>8e7c</td><td><Try alg="L' U' R'" onOpen={onOpen} /></td></tr>
           </tbody>
         </table>
         <p className="muted small">
-          Triggers work in any direction: R or L first, U or D in the middle, primes anywhere. The trainer
+          Triggers work in any direction: R or L first, U or D in the middle, primes anywhere.
+          <code>R U2 R</code> and <code>R F2 R</code> solve the same case, a column and a bar, seen from two sides: check both. The trainer
           only uses <code>R U L</code> right after the EO, never after an RZP. Optimal DR from EO is 7.8 moves on average and at most 10.
         </p>
         <p>
@@ -256,7 +258,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
 
       <Section id="cases" title="6. Reading a DR case: 4a1, 2c3…">
         <p>
-          There are two notations for DR cases. This section explains Jayden McNeill's (ottozing), which
+          There are two notations for DR cases. This section explains Chong Wen's, which
           Rodney Kinney's <i>Hyper-Parity</i> (2020) uses today. Section 7 explains the one from Kinney's
           first version, and how to go from one to the other. The trainer shows the one you choose
           in <a href="#settings">Settings</a>. A name like <b>4a1</b> has two parts:
@@ -370,7 +372,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           {FB_STATES.map((x) => (
             <figure key={x.label} className="pattern">
               <CaseImage alg={x.alg} axis="fb" label={`${x.words}: ${x.note}`} />
-              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.mcneill})</span><br /><span className="muted">{x.note}</span></figcaption>
+              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.wen})</span><br /><span className="muted">{x.note}</span></figcaption>
             </figure>
           ))}
         </div>
@@ -379,7 +381,7 @@ export function Learn({ onOpen }: { onOpen: Open }) {
           {UD_STATES.map((x) => (
             <figure key={x.label} className="pattern">
               <CaseImage alg={x.alg} axis="ud" label={`${x.words}: ${x.note}`} />
-              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.mcneill})</span><br /><span className="muted">{x.note}</span></figcaption>
+              <figcaption><b>{x.label}</b> — {x.words} <span className="muted">({x.wen})</span><br /><span className="muted">{x.note}</span></figcaption>
             </figure>
           ))}
         </div>
@@ -471,7 +473,8 @@ export function Learn({ onOpen }: { onOpen: Open }) {
       <Section id="more" title="9. Further reading">
         <ul>
           <li>Rodney Kinney, <i>Hyper-Parity</i> (2020): the maze of cases, and the original notation (Solved/One Face, Bars/One Bar…).</li>
-          <li><a href="https://www.speedsolving.com/members/ottozing.13768/" target="_blank" rel="noreferrer">Jayden McNeill (ottozing)</a>: the 4a1, 2c3… notation.</li>
+          <li>Chong Wen, <a href="https://docs.google.com/spreadsheets/d/1ZhulzHeNgv2Hiy4x9R1MzsMRlPlI-E8DRiHFJlPlboM/edit" target="_blank" rel="noreferrer"><i>HTR better smh</i></a> (sheet): the 4a1, 2c3… notation, with a table of how to solve each case.</li>
+          <li>Jayden McNeill (ottozing), <a href="https://www.speedsolving.com/threads/fmc-a-guide-for-finding-drs-domino-reduction-guide.87402/" target="_blank" rel="noreferrer"><i>A guide for finding DR's</i></a> (2022): EO, then moves to a trigger case, then the trigger; which triggers to learn first. Also <a href="https://www.speedsolving.com/threads/fmc-a-guide-for-finding-htrs-once-youve-found-a-dr.87220/" target="_blank" rel="noreferrer"><i>A guide for finding HTR's once you've found a DR</i></a> (2022): recognizing the corner case after DR.</li>
           <li>The <b>About</b> page has a link to this project's source code.</li>
         </ul>
       </Section>

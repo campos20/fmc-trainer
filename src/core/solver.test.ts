@@ -66,7 +66,7 @@ test("loading a skeleton up to DR gives a DR state in the trainer", async () => 
 test("triggers: the DR case each trigger solves", async () => {
   const { eoCandidates, drillDRs } = await import("./solver.ts");
   // from a solved cube, the inverse of a trigger gives its case; EO is already done
-  const cases: Record<string, string> = { "R": "4e4c", "R U R": "2e3c", "R U2 R": "2e4c", "R U L": "8e7c" };
+  const cases: Record<string, string> = { "R": "4e4c", "R U R": "2e3c", "R U2 R": "2e4c", "R F2 R": "2e4c", "R U L": "8e7c" };
   for (const [trig, name] of Object.entries(cases)) {
     const sc = invertMoves(parseMoves(trig));
     const eo = eoCandidates(sc, 0, false).find((e) => e.axis === "fb")!;
@@ -75,6 +75,15 @@ test("triggers: the DR case each trigger solves", async () => {
     const ud = drs.filter((d) => d.axis === "ud");
     assert.ok(ud.some((d) => d.detail.family === trig && d.detail.rzp === ""), trig);
   }
+});
+
+test("findable mode: the R F2 R trigger finds Tronto's 16 (FMC 2019 world record)", () => {
+  // EO (U D' F R), then setup L2 F' B2 and trigger D' R2 D' on the inverse: framed, that is B2 U' D2 [R' F2 R']
+  const sc = "R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F";
+  const best = [...solve(parseMoves(sc), DEFAULT_OPTIONS)].sort((a, b) => a.moves.length - b.moves.length)[0];
+  assert.equal(best.moves.length, 16);
+  assert.equal(best.steps[1].detail?.family, "R F2 R");
+  assert.deepEqual(applyMoves(solved(), `${sc} ${formatMoves(best.moves)}`), solved());
 });
 
 test("findable mode: short EO, DR made of setup moves + triggers", () => {
@@ -138,7 +147,7 @@ test("EO and DR steps carry the case they leave, on the side of the next step", 
     const r = hyperParityOf(formatMoves([...invertMoves(inverse), ...sc, ...normal])).find((x) => x.axis === axis)!;
     const [eo, dr] = upTo;
     assert.equal(eo.label, `EO ${eo.label.split(" ")[1]}`);
-    assert.equal(eo.case?.mcneill, dr.detail!.cases[0]);
+    assert.equal(eo.case?.wen, dr.detail!.cases[0]);
     assert.match(dr.label, /^DR (ud|fb|rl)$/);
     assert.deepEqual(dr.case, caseNames(r[htr.side]));
     assert.equal(htr.label, "HTR");
@@ -167,7 +176,7 @@ test("continue from a start: every solution begins with it, from the step it rea
     // a start that reaches EO or DR carries the case, since it has no step of its own for it
     if (upTo === 1 || upTo === 2) {
       const re = upTo === 1 ? /^EO (ud|fb|rl) \de\dc$/ : /^DR (ud|fb|rl) \d[a-d]\d$/;
-      for (const s of sols) assert.match(s.steps.filter((st) => st.kind === "Start").at(-1)!.case!.mcneill, re);
+      for (const s of sols) assert.match(s.steps.filter((st) => st.kind === "Start").at(-1)!.case!.wen, re);
     }
     const kinds = ["EO", "DR", "HTR", "Finish"].slice(upTo);
     for (const s of sols) {

@@ -55,7 +55,8 @@ export function About() {
       <h3>Credits</h3>
       <ul>
         <li>Rodney Kinney, <i>Hyper-Parity</i> (2020), for the classification of DR cases and the original notation (Solved/One Face, Bars/One Bar…).</li>
-        <li><a href="https://www.speedsolving.com/members/ottozing.13768/" target="_blank" rel="noreferrer">Jayden McNeill (ottozing)</a>, for the 4a1, 2c3… notation.</li>
+        <li>Chong Wen, for the 4a1, 2c3… notation (<a href="https://docs.google.com/spreadsheets/d/1ZhulzHeNgv2Hiy4x9R1MzsMRlPlI-E8DRiHFJlPlboM/edit" target="_blank" rel="noreferrer"><i>HTR better smh</i></a>).</li>
+        <li>Jayden McNeill (ottozing), for the way to find a DR that the trainer follows: EO, then moves to a trigger case (4C4E, 4C2E, 3C2E), then the trigger (<a href="https://www.speedsolving.com/threads/fmc-a-guide-for-finding-drs-domino-reduction-guide.87402/" target="_blank" rel="noreferrer"><i>A guide for finding DR's</i></a>, 2022).</li>
         <li><a href="https://js.cubing.net/cubing/" target="_blank" rel="noreferrer">cubing.js</a>, for random-state scrambles and the cube viewer.</li>
       </ul>
     </section>
